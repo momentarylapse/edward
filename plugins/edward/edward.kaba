@@ -5,6 +5,7 @@ use async.*
 use yrenderer
 use yengine
 use hui
+use coding.*
 use out .common.*
 use out .multiview.*
 use out .world.*
@@ -146,6 +147,7 @@ class extern Session
 	var drawing_helper: DrawingHelper&
 	var line_helper: yrenderer.LineHelper&
 	var storage: Storage&
+	var coding_session: owned![CodingSession]
 	var win: hui.Window&
 	var cur_doc: DocumentSession&
 

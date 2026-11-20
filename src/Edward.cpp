@@ -12,7 +12,6 @@
 #include <lib/os/msg.h>
 #include <lib/os/app.h>
 #include <lib/kaba/lib/lib.h>
-#include <lib/syntaxhighlight/Theme.h>
 #include <lib/xhui/Application.h>
 #include <lib/ygraphics/ShaderManager.h>
 #include <mode_material/data/DataMaterial.h>
@@ -200,8 +199,6 @@ int main(const Array<string>& args) {
 	profiler::init();
 	kaba::init();
 	kaba::config.show_filenames = true;
-	syntaxhighlight::init();
-	syntaxhighlight::default_theme = syntaxhighlight::get_theme("dark2");
 
 	world = new World;
 

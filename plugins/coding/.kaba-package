@@ -1,0 +1,5 @@
+version 0.1
+requires hui@y
+requires obs
+build xmake sharedlib modulecoding
+

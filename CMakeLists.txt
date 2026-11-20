@@ -183,6 +183,21 @@ add_executable(edward
 	src/lib/base/array.cpp
 	src/lib/base/pointer.cpp
 	src/lib/base/strings.cpp
+	src/lib/coding/highlight/BaseParser.cpp
+	src/lib/coding/highlight/ParserBash.cpp
+	src/lib/coding/highlight/ParserC.cpp
+	src/lib/coding/highlight/ParserCmake.cpp
+	src/lib/coding/highlight/ParserHui.cpp
+	src/lib/coding/highlight/ParserIni.cpp
+	src/lib/coding/highlight/ParserKaba.cpp
+	src/lib/coding/highlight/ParserMarkdown.cpp
+	src/lib/coding/highlight/ParserPython.cpp
+	src/lib/coding/highlight/ParserShader.cpp
+	src/lib/coding/highlight/ParserText.cpp
+	src/lib/coding/highlight/ParserXml.cpp
+	src/lib/coding/highlight/Theme.cpp
+	src/lib/coding/_kaba_export.cpp
+	src/lib/coding/File.cpp
 	src/lib/doc/chunked.cpp
 	src/lib/doc/xml.cpp
 	src/lib/history/Action.cpp
@@ -338,21 +353,6 @@ add_executable(edward
 	src/lib/polymesh/SkinGenerator.cpp
 	src/lib/profiler/_kaba_export.cpp
 	src/lib/profiler/Profiler.cpp
-	src/lib/syntaxhighlight/_kaba_export.cpp
-	src/lib/syntaxhighlight/AutoComplete.cpp
-	src/lib/syntaxhighlight/BaseParser.cpp
-	src/lib/syntaxhighlight/ParserBash.cpp
-	src/lib/syntaxhighlight/ParserC.cpp
-	src/lib/syntaxhighlight/ParserCmake.cpp
-	src/lib/syntaxhighlight/ParserHui.cpp
-	src/lib/syntaxhighlight/ParserIni.cpp
-	src/lib/syntaxhighlight/ParserKaba.cpp
-	src/lib/syntaxhighlight/ParserMarkdown.cpp
-	src/lib/syntaxhighlight/ParserPython.cpp
-	src/lib/syntaxhighlight/ParserShader.cpp
-	src/lib/syntaxhighlight/ParserText.cpp
-	src/lib/syntaxhighlight/ParserXml.cpp
-	src/lib/syntaxhighlight/Theme.cpp
 	src/lib/threads/_kaba_export.cpp
 	src/lib/threads/Mutex.cpp
 	src/lib/threads/Thread.cpp

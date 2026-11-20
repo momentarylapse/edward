@@ -30,6 +30,7 @@
 #include <lib/ygraphics/graphics-impl.h>
 #include <lib/kaba/kaba.h>
 #include <lib/os/filesystem.h>
+#include <lib/coding/File.h>
 
 static Array<Session*> all_sessions;
 bool any_session_running() {
@@ -115,6 +116,7 @@ Session::Session() {
 	win = nullptr;
 	drawing_helper = nullptr;
 	line_helper = nullptr;
+	coding_session = new coding::Session;
 
 	all_sessions.add(this);
 }

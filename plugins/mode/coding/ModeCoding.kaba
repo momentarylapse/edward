@@ -1,5 +1,6 @@
 use edward.*
-use codeeditor
+use coding
+use coding.codeeditor
 use os
 use obs
 use hui
@@ -23,7 +24,7 @@ class ModeCoding extends Mode
 		menu_id = "menu-coding"
 		_data = new CodeData()
 		data := weak(_data)
-		editor = new shared codeeditor.CodeEditor()
+		editor = new shared codeeditor.CodeEditor(session.coding_session)
 		doc.set_document_panel(editor)
 
 		editor.out_changed >> create_sink(func()

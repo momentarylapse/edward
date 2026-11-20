@@ -1,5 +1,0 @@
-version 0.13
-requires hui@y
-requires obs
-build xmake sharedlib modulecodeeditor
-

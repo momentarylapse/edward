@@ -35,6 +35,9 @@ class EdwardWindow;
 namespace kaba {
 	class Context;
 }
+namespace coding {
+	class Session;
+}
 class DocumentSession;
 
 
@@ -106,6 +109,7 @@ public:
 	yrenderer::LineHelper* line_helper;
 	edward::PluginManager* plugin_manager;
 	owned<MaterialPreviewManager> material_preview_manager;
+	owned<coding::Session> coding_session;
 
 	owned_array<DocumentSession> documents;
 	DocumentSession* cur_doc = nullptr;

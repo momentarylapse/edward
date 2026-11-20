@@ -448,6 +448,7 @@ void link_session(kaba::ExternalLinkData* ext) {
 	ext->declare_class_element("Session.drawing_helper", &Session::drawing_helper);
 	ext->declare_class_element("Session.line_helper", &Session::line_helper);
 	ext->declare_class_element("Session.storage", &Session::storage);
+	ext->declare_class_element("Session.coding_session", &Session::coding_session);
 	ext->declare_class_element("Session.win", &Session::win);
 	ext->declare_class_element("Session.cur_doc", &Session::cur_doc);
 	ext->link_class_func("Session.load_project", &Session::load_project);

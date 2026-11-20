@@ -10,7 +10,7 @@
 #include <lib/os/filesystem.h>
 #include <lib/plugin/PluginManager.h>
 #include <lib/xhui/_kaba_export.h>
-#include <lib/syntaxhighlight/_kaba_export.h>
+#include <lib/coding/_kaba_export.h>
 #include <Session.h>
 #include <view/Mode.h>
 #include <mode_model/data/DataModel.h>
@@ -63,9 +63,7 @@ void PluginManager::execute(const Path& filename) {
 //hui::Window *GlobalMainWin = ed;
 
 void PluginManager::init_edward() {
-	session->kaba_ctx->register_package_init("codeeditor", directory.absolute().canonical() | "codeeditor", [] (kaba::IExporter* e) {
-		_export_package_syntaxhighlight_internal(e);
-	});
+	session->kaba_ctx->register_package_init("coding", directory.absolute().canonical() | "coding", &export_package_coding);
 	session->kaba_ctx->register_package_init("hui", directory.absolute().canonical() | "hui@y", &export_package_xhui);
 	session->kaba_ctx->register_package_init("yengine", directory.absolute().canonical() | "yengine", &::PluginManager::export_kaba_package_yengine);
 

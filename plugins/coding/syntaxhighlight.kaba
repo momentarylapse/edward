@@ -1,0 +1,37 @@
+
+enum extern MarkupType
+	WORD
+	SPECIAL
+	COMPILER_FUNCTION
+	OPERATOR_FUNCTION
+	MODIFIER
+	GLOBAL_VARIABLE
+	LOCAL_VARIABLE
+	TYPE
+	LINE_COMMENT
+	COMMENT_LEVEL_1
+	COMMENT_LEVEL_2
+	MACRO
+	SPACE
+	STRING
+	STRING_SUBSTITUTE
+	OPERATOR
+	NUMBER
+	NUM_TYPES
+
+
+struct extern Markup
+	var start, end: i32
+	var type: MarkupType
+
+
+struct extern ThemeContext
+	var fg, bg: Color
+	var set_bg, bold, italic: bool
+
+
+struct extern Theme
+	var name: string
+	var bg: Color
+	var context: ThemeContext[i32(MarkupType.NUM_TYPES)]
+
