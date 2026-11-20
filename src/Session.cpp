@@ -14,7 +14,6 @@
 #include <mode_model/mesh/geometry/ModeMeshGeometry.h>
 #include <mode_material/ModeMaterial.h>
 #include <mode_world/ModeWorld.h>
-#include <mode_coding/ModeCoding.h>
 #include <stuff/PluginManager.h>
 #include <view/multiview/MultiView.h>
 #include <lib/base/algo.h>

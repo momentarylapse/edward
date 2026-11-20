@@ -482,7 +482,6 @@ add_executable(edward
 	src/lib/yrenderer/Material.cpp
 	src/lib/yrenderer/MaterialManager.cpp
 	src/lib/yrenderer/Renderer.cpp
-	src/mode_coding/ModeCoding.cpp
 	src/mode_material/action/ActionMaterialEditAppearance.cpp
 	src/mode_material/data/DataMaterial.cpp
 	src/mode_material/dialog/MaterialPanel.cpp

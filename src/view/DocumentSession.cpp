@@ -6,8 +6,6 @@
 #include "Mode.h"
 #include "EdwardWindow.h"
 #include "multiview/MultiView.h"
-#include <mode_coding/ModeCoding.h>
-#include <mode_material/ModeMaterial.h>
 #include <mode_model/ModeModel.h>
 #include <mode_world/ModeWorld.h>
 #include <lib/history/Data.h>
