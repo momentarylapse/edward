@@ -16,6 +16,7 @@ using Callback = std::function<void()>;
 using CallbackP = std::function<void(::Painter*)>;
 using Resource = layout::Resource;
 class Dialog;
+struct InputState;
 
 class Panel : public Control {
 public:
@@ -53,6 +54,7 @@ public:
 	void set_tooltip(const string& id, const string& tip);
 	void set_options(const string& id, const string& options);
 	void set_option(const string& key, const string& value) override;
+	void redraw(const string& id);
 
 
 	int event(const string& id, Callback f);
@@ -77,6 +79,7 @@ public:
 	bool handle_event(const string& id, const string& msg, bool is_default);
 	bool handle_event_p(const string& id, const string& msg, Painter* p);
 
+	InputState& get_event();
 
 	void add_control(const string& type, const string& title, int x, int y, const string& id);
 	void _add_control(const string& ns, const Resource& cmd, const string& parent_id);

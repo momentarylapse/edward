@@ -16,7 +16,7 @@ class FileSelector;
 
 class FileSelectionDialog : public Dialog {
 public:
-	FileSelectionDialog(Panel* parent, const string& title, const Path &dir, const Array<string> &params);
+	FileSelectionDialog(Panel* parent, const string& title, const Path& dir, const Array<string>& params);
 
 	FileSelector* selector;
 	base::optional<Path> answer;
@@ -25,7 +25,9 @@ public:
 	bool saving;
 	Path selected_path() const;
 
-	static base::future<Path> ask(Panel* parent, const string& title, const Path &dir, const Array<string> &params);
+	static base::future<Path> ask(Panel* parent, const string& title, const Path& dir, const Array<string>& params);
+	static base::future<Path> ask_open(Panel* parent, const string& title, const Path& dir, const Array<string>& params);
+	static base::future<Path> ask_save(Panel* parent, const string& title, const Path& dir, const Array<string>& params);
 };
 
 } // xhui

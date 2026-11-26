@@ -16,7 +16,7 @@ class Context;
 
 enum class Flags;
 
-struct Event {
+struct CompressedEvent {
 	enum class Type {
 		MouseMove,
 		Scroll,
@@ -28,6 +28,17 @@ struct Event {
 	vec2 param1 = {0, 0};
 	int param2 = 0;
 	int param3 = 0;
+};
+
+struct InputState {
+	vec2 m, d;
+	vec2 scroll;
+	float pressure = 0;
+	bool lbut, mbut, rbut;
+	int row = -1, column = -1;
+	bool key[256];
+	int key_code = 0;
+	int key_char = 0;
 };
 
 class Window : public Panel {
@@ -67,14 +78,7 @@ public:
 	vec2 get_scroll() const;
 	int get_key_code() const;
 
-	struct InputState {
-		vec2 m;
-		vec2 scroll;
-		bool lbut, mbut, rbut;
-		bool key[256];
-		int key_code;
-		int key_char;
-	} state, state_prev;
+	InputState state, state_prev;
 
 	void focus(const string& id);
 
@@ -83,7 +87,7 @@ public:
 protected:
 	GLFWwindow *window;
 
-	Array<Event> event_stack;
+	Array<CompressedEvent> event_stack;
 
 	static void _key_callback(GLFWwindow *window, int key, int scancode, int action, int mods);
 	static void _char_callback(GLFWwindow* window, unsigned int codepoint);

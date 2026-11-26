@@ -228,8 +228,8 @@ static bool resync_next_mouse_move = false;
 void Window::_cursor_position_callback(GLFWwindow *window, double xpos, double ypos) {
 	//msg_write(format("mouse %.1f  %.1f", xpos, ypos));
 	auto w = (Window*)glfwGetWindowUserPointer(window);
-	Event e;
-	e.type = Event::Type::MouseMove;
+	CompressedEvent e;
+	e.type = CompressedEvent::Type::MouseMove;
 //#ifdef OS_MAC
 	e.param1 = {(float)xpos, (float)ypos};
 /*#else
@@ -292,8 +292,8 @@ void Window::_scroll_callback(GLFWwindow *window, double xoffset, double yoffset
 	if (from_wheel)
 		yoffset *= 5;
 
-	Event e;
-	e.type = Event::Type::Scroll;
+	CompressedEvent e;
+	e.type = CompressedEvent::Type::Scroll;
 	e.param1 = {(float)xoffset, (float)yoffset};
 	w->event_stack.add(e);
 
@@ -589,13 +589,13 @@ void Window::_compress_events() {
 	if (event_stack.num <= 1)
 		return;
 	// find last MouseMove event
-	base::optional<Event> last_mouse_move;
-	Event total_scroll = {Event::Type::Scroll, {0,0}, 0, 0};
+	base::optional<CompressedEvent> last_mouse_move;
+	CompressedEvent total_scroll = {CompressedEvent::Type::Scroll, vec2{0,0}, 0, 0};
 	//int n = 0;
 	for (auto& e: event_stack) {
-		if (e.type == Event::Type::MouseMove)
+		if (e.type == CompressedEvent::Type::MouseMove)
 			last_mouse_move = e;
-		if (e.type == Event::Type::Scroll)
+		if (e.type == CompressedEvent::Type::Scroll)
 			total_scroll.param1 += e.param1;
 	}
 
@@ -614,15 +614,16 @@ void Window::_compress_events() {
 void Window::_handle_events() {
 	_compress_events();
 	for (const auto& e: event_stack) {
-		if (e.type == Event::Type::MouseMove) {
+		if (e.type == CompressedEvent::Type::MouseMove) {
 			state_prev.m = state.m;
 			state.m = e.param1;
 			if (resync_next_mouse_move) {
 				state_prev.m = state.m;
 				resync_next_mouse_move = false;
 			}
-			_on_mouse_move(state.m, state.m - state_prev.m);
-		} else if (e.type == Event::Type::Scroll) {
+			state.d = state.m - state_prev.m;
+			_on_mouse_move(state.m, state.d);
+		} else if (e.type == CompressedEvent::Type::Scroll) {
 			state.scroll = e.param1;
 			_on_mouse_wheel(e.param1);
 		}
@@ -742,7 +743,7 @@ vec2 Window::mouse_position() const {
 }
 
 vec2 Window::mouse_delta() const {
-	return state.m - state_prev.m;
+	return state.d;
 }
 
 vec2 Window::get_scroll() const {

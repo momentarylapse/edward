@@ -163,16 +163,15 @@ Dialog coding-panel ''
 		var mod = hui.KEY_CONTROL
 		if os.system_type == os.SystemType.MAC
 			mod = hui.KEY_SUPER
-		for w in get_window()
-			let k = w.get_key_code()
-			if k == mod + hui.KEY_F
-				search_start()
-			if k == mod + hui.KEY_R
-				search_start_replace()
-			if k == mod + hui.KEY_B
-				show_errors()
-			if k == mod + hui.KEY_SPACE
-				auto_suggest()
+		let k = get_event().key_code
+		if k == mod + hui.KEY_F
+			search_start()
+		if k == mod + hui.KEY_R
+			search_start_replace()
+		if k == mod + hui.KEY_B
+			show_errors()
+		if k == mod + hui.KEY_SPACE
+			auto_suggest()
 
 
 	var xcounter = 0
@@ -208,17 +207,15 @@ Dialog coding-panel ''
 
 
 	func mut on_search_key_down()
-		for w in get_window()
-			let k = w.get_key_code()
-			if k == hui.KEY_ESCAPE
-				search_end()
+		let k = get_event().key_code
+		if k == hui.KEY_ESCAPE
+			search_end()
 
 
 	func mut on_search_replace_key_down()
-		for w in get_window()
-			let k = w.get_key_code()
-			if k == hui.KEY_ESCAPE
-				search_end()
+		let k = get_event().key_code
+		if k == hui.KEY_ESCAPE
+			search_end()
 
 
 	func mut set_filename(_filename: os.Path)

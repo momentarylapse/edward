@@ -103,6 +103,18 @@ base::future<Path> FileSelectionDialog::ask(Panel* parent, const string& title, 
 	return dlg->promise.get_future();
 }
 
+base::future<Path> FileSelectionDialog::ask_open(Panel* parent, const string& title, const Path& dir, const Array<string>& _params) {
+	auto params = _params;
+	params.add("open");
+	return ask(parent, title, dir, params);
+}
+
+base::future<Path> FileSelectionDialog::ask_save(Panel* parent, const string& title, const Path& dir, const Array<string>& _params) {
+	auto params = _params;
+	params.add("save");
+	return ask(parent, title, dir, params);
+}
+
 
 
 } // xhui

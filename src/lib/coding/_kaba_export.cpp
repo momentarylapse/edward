@@ -68,6 +68,6 @@ void _export_package_coding_internal(kaba::IExporter* e) {
 }
 
 void export_package_coding(kaba::IExporter* e) {
-	e->package_info("coding", "0.1");
+	e->package_info("coding", "0.2");
 	_export_package_coding_internal(e);
 }

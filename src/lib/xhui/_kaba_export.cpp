@@ -118,7 +118,7 @@ public:
 
 
 void export_package_xhui(kaba::IExporter* e) {
-	e->package_info("hui", "0.22");
+	e->package_info("hui", "0.23");
 
 
 //	e->link_class_func("future[Color].__init__", &kaba::generic_init<kaba::KabaFuture<color>>);
@@ -302,7 +302,7 @@ void export_package_xhui(kaba::IExporter* e) {
 		e->link_class_func("Panel.get_cell", &xhui::Panel::get_cell);
 		e->link_class_func("Panel.set_options", &xhui::Panel::set_options);
 		e->link_class_func("Panel.reset", &xhui::Panel::reset);
-		//	e->link_class_func("Panel.redraw", &xhui::Panel::redraw);
+		e->link_class_func("Panel.redraw", &xhui::Panel::redraw);
 		//	e->link_class_func("Panel.expand", &xhui::Panel::expand_row);
 		e->link_class_func("Panel.expand", &xhui::Panel::expand);
 		//	e->link_class_func("Panel.is_expanded", &xhui::Panel::is_expanded);
@@ -315,6 +315,7 @@ void export_package_xhui(kaba::IExporter* e) {
 		e->link_class_func("Panel.event_x", &KabaPanelWrapper::_kaba_event_x);
 	//	e->link_class_func("Panel.event_xp", &KabaPanelWrapper::_kaba_event_xp);
 		e->link_class_func("Panel.remove_event_handler", &xhui::Panel::remove_event_handler);
+		e->link_class_func("Panel.get_event", &xhui::Panel::get_event);
 
 		e->link_virtual("Panel._draw", &xhui::Panel::_draw, &panel);
 		e->link_virtual("Panel.negotiate_area", &xhui::Panel::negotiate_content_area, &panel);
@@ -393,14 +394,12 @@ void export_package_xhui(kaba::IExporter* e) {
 	e->link_func("run", &xhui::run);
 	e->link_func("fly", &xhui::fly);
 	e->link_func("fly_and_wait", &xhui::fly_and_wait);
-#if 0
+
 	/*e->link_func("HuiAddKeyCode", &xhui::AddKeyCode);
 	e->link_func("HuiAddCommand", &xhui::AddCommand);*/
-	e->link_func("get_event", &xhui::get_event);
-	e->link_func("do_single_main_loop", &xhui::Application::do_single_main_loop);
-	e->link_func("file_dialog_open", &xhui::file_dialog_open);
-	e->link_func("file_dialog_save", &xhui::file_dialog_save);
-	e->link_func("file_dialog_dir", &xhui::file_dialog_dir);
+//	e->link_func("do_single_main_loop", &xhui::Application::do_single_main_loop);
+//	e->link_func("file_dialog_dir", &xhui::file_dialog_dir);
+#if 0
 	e->link_func("question_box", &xhui::question_box);
 	e->link_func("info_box", &xhui::info_box);
 	e->link_func("error_box", &xhui::error_box);
@@ -414,26 +413,32 @@ void export_package_xhui(kaba::IExporter* e) {
 	e->link_func("set_property", &xhui::Application::set_property);
 
 	e->link_func("file_dialog", &xhui::FileSelectionDialog::ask);
+	e->link_func("file_dialog_open", &xhui::FileSelectionDialog::ask_open);
+	e->link_func("file_dialog_save", &xhui::FileSelectionDialog::ask_save);
 	e->link_func("color_dialog", &xhui::ColorSelectionDialog::ask);
 
 
 	e->link_func("clipboard.paste", &xhui::clipboard::paste);
 	e->link_func("clipboard.copy", &xhui::clipboard::copy);
 
-	/*e->declare_class_size("Event", sizeof(xhui::Event));
-	e->declare_class_element("Event.id", &xhui::Event::id);
-	e->declare_class_element("Event.message", &xhui::Event::message);
-	e->declare_class_element("Event.mouse", &xhui::Event::m);
-	e->declare_class_element("Event.pressure", &xhui::Event::pressure);
-	e->declare_class_element("Event.scroll", &xhui::Event::scroll);
-	e->declare_class_element("Event.key", &xhui::Event::key_code);
-	e->declare_class_element("Event.width", &xhui::Event::width);
-	e->declare_class_element("Event.height", &xhui::Event::height);
-	e->declare_class_element("Event.button_l", &xhui::Event::lbut);
-	e->declare_class_element("Event.button_m", &xhui::Event::mbut);
-	e->declare_class_element("Event.button_r", &xhui::Event::rbut);
-	e->declare_class_element("Event.row", &xhui::Event::row);
-	e->declare_class_element("Event.column", &xhui::Event::column);*/
+
+	e->declare_class_size("Event", sizeof(xhui::InputState));
+//	e->declare_class_element("Event.id", &xhui::Event::id);
+//	e->declare_class_element("Event.message", &xhui::Event::message);
+	e->declare_class_element("Event.mouse_position", &xhui::InputState::m);
+	e->declare_class_element("Event.mouse_delta", &xhui::InputState::d);
+	e->declare_class_element("Event.pressure", &xhui::InputState::pressure);
+	e->declare_class_element("Event.scroll", &xhui::InputState::scroll);
+	e->declare_class_element("Event.key_code", &xhui::InputState::key_code);
+	e->declare_class_element("Event.key_char", &xhui::InputState::key_char);
+//	e->declare_class_element("Event.width", &xhui::InputState::width);
+//	e->declare_class_element("Event.height", &xhui::InputState::height);
+	e->declare_class_element("Event.left_button", &xhui::InputState::lbut);
+	e->declare_class_element("Event.middle_button", &xhui::InputState::mbut);
+	e->declare_class_element("Event.right_button", &xhui::InputState::rbut);
+	e->declare_class_element("Event.row", &xhui::InputState::row);
+	e->declare_class_element("Event.column", &xhui::InputState::column);
+
 
 	e->declare_class_size("Resource", sizeof(xhui::Resource));
 	e->link_class_func("Resource.show", &xhui::Resource::show);
