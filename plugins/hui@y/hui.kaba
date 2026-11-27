@@ -31,6 +31,8 @@ func extern draw_text_layout_with_box(out p: image.Painter, pos: vec2, l: TextLa
 
 class extern Menu extends Object as Sharable
 	func extern override __init__() #(p: Panel*)
+	func mut __init__(p: Panel*)
+		__init__()
 	func extern mut popup(p: Panel*)
 	func extern mut add(name: string, id: string)
 #	func extern mut add_with_image(name: string, image: string, id: string)

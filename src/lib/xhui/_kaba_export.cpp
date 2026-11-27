@@ -140,7 +140,7 @@ void export_package_xhui(kaba::IExporter* e) {
 
 
 	e->declare_class_size("Menu", sizeof(xhui::Menu));
-	e->link_class_func("Menu.__init__", &kaba::generic_init<xhui::Menu>);
+	e->link_class_func("Menu.__init__:Menu", &kaba::generic_init<xhui::Menu>);
 	e->link_class_func("Menu.popup", &xhui::Menu::open_popup);
 	e->link_class_func("Menu.add", &xhui::Menu::add_item);
 /*	e->link_class_func("Menu.add_with_image", &xhui::Menu::add_with_image);

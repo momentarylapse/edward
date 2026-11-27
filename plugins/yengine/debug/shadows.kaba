@@ -1,5 +1,5 @@
 use yengine.*
-use helper.curves.*
+use ..helper.curves.*
 
 class ShadowDebugger extends System
 	var pic: shared![Picture][]
