@@ -896,14 +896,6 @@ void export_engine(kaba::IExporter* ext) {
 
 void export_renderer(kaba::IExporter* ext) {
 
-	using RenderPath = yrenderer::RenderPath;
-	ext->declare_class_size("RenderPath", sizeof(RenderPath));
-	//ext->declare_class_element("WorldRenderer.shader_fx", &RenderPath::shader_fx);
-	ext->declare_class_element("RenderPath.wireframe", &RenderPath::wireframe);
-	ext->declare_class_element("RenderPath.scene_view", &RenderPath::scene_view);
-	ext->link_class_func("RenderPath.render_into_cubemap", &RenderPath::render_into_cubemap);
-
-
 	using PostProcessor = yrenderer::PostProcessor;
 	ext->declare_class_size("PostProcessor", sizeof(PostProcessor));
 	ext->declare_class_element("PostProcessor.fb1", &PostProcessor::fb1);

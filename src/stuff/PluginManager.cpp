@@ -67,7 +67,11 @@ void PluginManager::init_edward() {
 	session->kaba_ctx->register_package_init("hui", directory.absolute().canonical() | "hui@y", &export_package_xhui);
 	session->kaba_ctx->register_package_init("yengine", directory.absolute().canonical() | "yengine", &::PluginManager::export_kaba_package_yengine);
 
-	link_plugins();
+	session->kaba_ctx->register_package_init("edward", directory.absolute().canonical() | "edward", &export_package_edward);
+
+	kaba::Exporter eee(session->kaba_ctx->global_package.get());
+	export_symbols_into_global_package(&eee);
+
 	find_plugins();
 }
 

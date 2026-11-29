@@ -12,6 +12,7 @@
 #include <lib/plugin/Instance.h>
 
 namespace kaba {
+	class IExporter;
 	struct Class;
 }
 
@@ -28,7 +29,8 @@ public:
 	~PluginManager();
 
 	void init_edward();
-	void link_plugins();
+	static void export_package_edward(kaba::IExporter* exporter);
+	static void export_symbols_into_global_package(kaba::IExporter* exporter);
 	void link_plugins_later();
 	void find_plugins();
 

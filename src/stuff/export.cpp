@@ -40,7 +40,7 @@ public:
 	}
 };
 
-void link_mesh(kaba::ExternalLinkData* ext) {
+void link_mesh(kaba::IExporter* ext) {
 	// TODO use polymesh instead
 
 	ext->declare_class_size("Mesh.Vertex", sizeof(polymesh::Vertex));
@@ -94,7 +94,7 @@ void link_mesh(kaba::ExternalLinkData* ext) {
 	ext->link("mesh_surface_points", (void*)&mesh_surface_points);
 }
 
-void link_material(kaba::ExternalLinkData* ext) {
+void link_material(kaba::IExporter* ext) {
 	ext->declare_class_size("ModeMaterial", sizeof(ModeMaterial));
 	ext->declare_class_element("ModeMaterial.data", &ModeMaterial::data);
 
@@ -129,7 +129,7 @@ void link_material(kaba::ExternalLinkData* ext) {
 #endif
 }
 
-void link_model(kaba::ExternalLinkData* ext) {
+void link_model(kaba::IExporter* ext) {
 	ext->declare_class_size("ModeModel", sizeof(ModeModel));
 	ext->declare_class_element("ModeModel.data", &ModeModel::data);
 
@@ -211,7 +211,7 @@ void link_model(kaba::ExternalLinkData* ext) {
 
 }
 
-void link_world(kaba::ExternalLinkData* ext) {
+void link_world(kaba::IExporter* ext) {
 	ext->declare_class_size("DataWorld.Terrain", sizeof(WorldTerrain));
 	ext->declare_class_element("DataWorld.Terrain.terrain", &WorldTerrain::terrain);
 	ext->link_class_func("DataWorld.Terrain.__init__", &kaba::generic_init<WorldTerrain>);
@@ -266,7 +266,7 @@ public:
 };
 
 
-void link_multiview(kaba::ExternalLinkData* ext) {
+void link_multiview(kaba::IExporter* ext) {
 	ext->declare_class_size("Hover", sizeof(Hover));
 	ext->declare_class_element("Hover.type", &Hover::type);
 	ext->declare_class_element("Hover.index", &Hover::index);
@@ -305,7 +305,7 @@ void link_multiview(kaba::ExternalLinkData* ext) {
 	ext->link_class_func("MultiView.set_f_get_selection_box", &MultiViewWrapper::set_f_get_selection_box);
 }
 
-void link_mode(kaba::ExternalLinkData* ext) {
+void link_mode(kaba::IExporter* ext) {
 //	ext->declare_class_element("Edward.cur_mode", &Session::cur_mode);
 
 	{
@@ -373,7 +373,7 @@ void link_mode(kaba::ExternalLinkData* ext) {
 	}
 }
 
-void link_common(kaba::ExternalLinkData* ext) {
+void link_common(kaba::IExporter* ext) {
 	{
 		class XX: public history::Data {
 		public:
@@ -423,7 +423,7 @@ void link_common(kaba::ExternalLinkData* ext) {
 	ext->declare_enum("DataType.FILE", FD_FILE);
 }
 
-void link_session(kaba::ExternalLinkData* ext) {
+void link_session(kaba::IExporter* ext) {
 	ext->link("cur_session", &cur_session);
 
 
@@ -473,10 +473,8 @@ void link_session(kaba::ExternalLinkData* ext) {
 	ext->link("IntPairDialog.ask", (void*)&IntPairDialog::ask);
 }
 
-void PluginManager::link_plugins() {
+void PluginManager::export_package_edward(kaba::IExporter* ext) {
 	//GlobalMainWin = ed;
-
-	auto ext = session->kaba_ctx->external.get();
 
 	link_common(ext);
 	link_mode(ext);
@@ -495,6 +493,11 @@ void PluginManager::link_plugins() {
 	ext->link_class_func("future[ComplexPath].__delete__", &kaba::generic_delete<base::future<ComplexPath>>);
 	ext->link_class_func("future[ComplexPath].then", &kaba::KabaFuture<ComplexPath>::kaba_then);
 	ext->link_class_func("future[ComplexPath].then_or_fail", &kaba::KabaFuture<ComplexPath>::kaba_then_or_fail);
+}
+
+
+void PluginManager::export_symbols_into_global_package(kaba::IExporter* ext) {
+	link_world(ext); // :P
 }
 
 }
