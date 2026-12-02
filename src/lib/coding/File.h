@@ -26,13 +26,6 @@ struct AutoCompleteData {
 	void append(const AutoCompleteData &d);
 };
 
-struct SymbolInfo {
-	string description;
-	Path filename;
-	int position = -1;
-	int line = -1;
-};
-
 
 struct CodeContext {
 	kaba::Module* module = nullptr;

@@ -16,6 +16,8 @@
 #include <world/systems/Physics.h>
 #include <stuff/PluginManager.h>
 #include <lib/kaba/syntax/Class.h>
+#include <lib/kaba/syntax/SyntaxTree.h>
+#include <lib/kaba/parser/Parser.h>
 #include <lib/plugin/PluginManager.h>
 
 
@@ -50,7 +52,10 @@ Dialog system 'System'
 			}
 		});
 		event("edit", [this] {
-			data->session->universal_edit(FD_SCRIPT, data->meta_data.systems[index].filename, true);
+			int offset = 0;
+			if (type)
+				offset = type->owner->parser->Exp.token_offset(type->token_id);
+			data->session->universal_edit(FD_SCRIPT, data->meta_data.systems[index].filename, true, offset);
 		});
 		data->out_system_changed >> create_data_sink<int>([this] (int _index) {
 			if (_index == index and !editing)

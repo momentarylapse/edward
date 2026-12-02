@@ -45,7 +45,7 @@ void _export_package_profiler_internal(kaba::IExporter* e) {
 }
 
 void export_package_profiler(kaba::IExporter* ext) {
-	ext->package_info("profiler", "0.3");
+	ext->package_info("profiler", "0.4");
 	_export_package_profiler_internal(ext);
 }
 

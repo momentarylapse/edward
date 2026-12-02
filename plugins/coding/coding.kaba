@@ -9,23 +9,37 @@ struct extern AutoCompleteData
 	var offset: i32
 
 
-class extern CodingSession
+class extern Session
 	func extern __init__()
 	func extern __delete__()
 	func extern create_file(filename: os.Path) -> xfer[File]
 	func extern get_theme(name="dark2") -> Theme&
 
 
+struct extern Label
+	var category: string
+	var name: string
+	var line = 0
+	var level = 0
+
+
+struct extern Location
+	var filename: os.Path
+	var offset: i32
+	var line, column: i32
+
+
+struct extern SymbolInfo
+	var description: string
+	var location: Location
+
+
 class extern File
-	struct extern Label
-		var category: string
-		var name: string
-		var line = 0
-		var level = 0
+
 	struct extern Error
-		var filename: os.Path
 		var message: string
-		var position: i32
+		var locations: Location[]
+
 	func extern __delete__()
 	func extern mut set_filename(filename: os.Path)
 	func extern mut update(text: string)
@@ -33,12 +47,6 @@ class extern File
 	func extern mut find_errors() -> Error[]
 	func extern mut word_type(name: string) -> MarkupType
 	func extern mut create_markup(text: string, offset: i32) -> Markup[]
-
-	struct extern SymbolInfo
-		var description: string
-		var filename: os.Path
-		var position: i32
-		var line: i32
 	func extern symbol_info(text: string, offset: i32, length: i32) -> SymbolInfo?
 
 	func extern run_autocomplete(code: string, offset: i32) -> AutoCompleteData

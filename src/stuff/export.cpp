@@ -444,6 +444,8 @@ void link_session(kaba::IExporter* ext) {
 
 
 	ext->declare_class_size("Session", sizeof(Session));
+	ext->declare_class_element("Session.out_errors_clear", &Session::out_errors_clear);
+	ext->declare_class_element("Session.out_error_found", &Session::out_error_found);
 	ext->declare_class_element("Session.ctx", &Session::ctx);
 	ext->declare_class_element("Session.drawing_helper", &Session::drawing_helper);
 	ext->declare_class_element("Session.line_helper", &Session::line_helper);
@@ -474,6 +476,7 @@ void link_session(kaba::IExporter* ext) {
 }
 
 void PluginManager::export_package_edward(kaba::IExporter* ext) {
+	ext->package_info("edward", "0.1");
 	//GlobalMainWin = ed;
 
 	link_common(ext);

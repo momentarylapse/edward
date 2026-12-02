@@ -15,7 +15,7 @@ class ModeCoding extends Mode
 	var editor: shared![codeeditor.CodeEditor]
 
 	var _filename_to_load: os.Path
-	var _requested_offset = 0
+#	var _requested_offset = 0
 
 
 	func override __init__(_doc: DocumentSession&)
@@ -32,7 +32,9 @@ class ModeCoding extends Mode
 		end)
 		editor.out_info >> create_data_sink[string](on_editor_info)
 		editor.out_error >> create_data_sink[string](on_editor_error)
-		editor.out_request_open_file >> create_data_sink[codeeditor.Location](on_editor_request_open_file)
+		editor.out_request_open_file >> create_data_sink[coding.Location](on_editor_request_open_file)
+
+		editor.out_errors >> create_data_sink[coding.File.Error[]](on_editor_errors)
 #		editor.out_info >> create_data_sink[string](func(msg: string)
 #			session.info(msg)
 #		end)
@@ -54,13 +56,13 @@ class ModeCoding extends Mode
 	func on_editor_error(msg: string)
 		session.error(msg)
 
-	func mut on_editor_request_open_file(l: codeeditor.Location)
-		session.universal_edit(DataType.SCRIPT, l.filename, false)
-		_requested_offset = l.offset
-		hui.run_later(0.1, func()
-			var m = session.cur_doc.cur_mode as ModeCoding&
-			m.editor.set_cursor_pos(_requested_offset)
-		end)
+	func mut on_editor_errors(errors: coding.File.Error[])
+		session.out_errors_clear()
+		for e in errors
+			session.out_error_found(e)
+
+	func mut on_editor_request_open_file(l: coding.Location)
+		session.universal_edit(DataType.SCRIPT, l.filename, false, l.offset)
 
 
 	func override on_enter_rec()
@@ -86,7 +88,8 @@ class ModeCoding extends Mode
 
 
 	func override on_command(id: string)
-		match id
+		let x = id.explode(":")
+		match x[0]
 			"new" => session.universal_new(DataType.SCRIPT)
 			"open" => session.universal_open(DataType.SCRIPT)
 			"save" =>
@@ -94,7 +97,9 @@ class ModeCoding extends Mode
 				#session.storage.save(get_filename(), data)
 			"undo" => editor.undo()
 			"redo" => editor.redo()
+			"jump-to" => editor.set_cursor_pos(i32(x[1]))
 			else => pass
+
 
 	func override is_save_state() -> bool
 		return editor.is_save_state()

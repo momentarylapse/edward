@@ -5,11 +5,6 @@ use .coding.*
 use .syntaxhighlight.*
 
 
-struct Location
-	var filename: os.Path
-	var offset: i32
-
-
 func trim_ending(s: string) -> string
 	var last_non_whitespace = 0
 	for i=>c in s
@@ -23,7 +18,7 @@ func trim_line_endings(s: string) -> string
 
 
 struct LabelGroup
-	var label: File.Label
+	var label: Label
 	var children: LabelGroup[]
 	func mut sort_children()
 		#children = children |> sort("label.name")
@@ -33,7 +28,7 @@ struct LabelGroup
 					children.swap(i, j)
 		for mut c in children
 			c.sort_children()
-	func linearize() -> File.Label[]
+	func linearize() -> Label[]
 		var r: Ret
 		r.add(label)
 		for c in children
@@ -43,7 +38,7 @@ struct LabelGroup
 		return r
 
 
-func group_structure(ll: File.Label[]) -> LabelGroup
+func group_structure(ll: Label[]) -> LabelGroup
 	var r: LabelGroup
 	for l in ll
 		var lx: LabelGroup
@@ -56,7 +51,7 @@ func group_structure(ll: File.Label[]) -> LabelGroup
 	return r
 
 
-func sort_structure(ll: File.Label[]) -> File.Label[]
+func sort_structure(ll: Label[]) -> Label[]
 	var g = group_structure(ll)
 	g.sort_children()
 	return g.linearize()[1:]
@@ -66,6 +61,7 @@ class CodeEditor extends hui.Panel as obs.Node
 	var out_changed = obs.Source(&self, &ind, "changed")
 	var out_info = obs.XSource[string](&self, &ind, "info")
 	var out_error = obs.XSource[string](&self, &ind, "error")
+	var out_errors = obs.XSource[File.Error[]](&self, &ind, "errors")
 	var out_request_open_file = obs.XSource[Location](&self, &ind, "request-open-file")
 
 	var filename: os.Path
@@ -74,7 +70,7 @@ class CodeEditor extends hui.Panel as obs.Node
 	var label_line_numbers: i32[]
 	var theme: Theme&
 	var last_usage_counter = -1
-	var session: CodingSession&
+	var session: Session&
 	var file: owned![File]
 	var auto_suggestions: string[]
 	var auto_suggestions_offset = 0
@@ -82,7 +78,7 @@ class CodeEditor extends hui.Panel as obs.Node
 	var id_later = -1
 
 
-	func __init__(s: CodingSession&)
+	func __init__(s: Session&)
 		session := s
 		from_source("
 Dialog coding-panel ''
@@ -194,12 +190,12 @@ Dialog coding-panel ''
 				let p0 = edit.find_word_start(edit.cursor_pos)
 				let p1 = edit.find_word_end(edit.cursor_pos)
 				for o in file.symbol_info(edit.text, p0, p1 - p0)
-					if o.filename == filename
+					if o.location.filename == filename
 						out_info.notify(o.description)
-						edit.set_cursor_pos(o.position, hui.CursorMovingMode.SHOW_CONTEXT)
-					else if not o.filename.is_empty()
+						edit.set_cursor_pos(o.location.offset, hui.CursorMovingMode.SHOW_CONTEXT)
+					else if not o.location.filename.is_empty()
 						out_info.notify(o.description)
-						out_request_open_file.notify([o.filename, o.position])
+						out_request_open_file.notify(o.location)
 					else
 						out_info.notify("internal:  " + o.description)
 				else
@@ -323,6 +319,10 @@ Dialog coding-panel ''
 		for m in file.create_markup(edit.text, 0)
 			mark_word(m.start, m.end, m.type)
 
+		for e in file.find_errors()
+			let offset = e.locations[0].offset
+			edit.add_markup([offset, edit.find_word_end(offset + 1), hui.FontFlags.from_int(8), Color.RED])
+
 
 	func static fancy_category(cat: string) -> string
 		match cat
@@ -352,13 +352,14 @@ Dialog coding-panel ''
 		let errors = file.find_errors()
 		if len(errors) > 0
 			let e = errors[0]
-			if e.filename == filename
-				edit.set_cursor_pos(e.position, hui.CursorMovingMode.SHOW_CONTEXT)
+			if len(e.locations) == 1
+				edit.set_cursor_pos(e.locations[0].offset, hui.CursorMovingMode.SHOW_CONTEXT)
 			else
-				out_request_open_file.notify([e.filename, e.position])
+				out_request_open_file.notify(e.locations[0])
 			out_error.notify(e.message)
 		else
 			out_info.notify("no error")
+		out_errors(errors)
 
 
 	func mut auto_suggest()

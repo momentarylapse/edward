@@ -431,12 +431,14 @@ void Edit::draw_text(Painter* p) {
 	if (!enabled)
 		col0 = Theme::_default.text_disabled;
 	p->set_color(col0);
-	float dy = (line_height - inner_height) / 2;
+	const float dy = (line_height - inner_height) / 2;
 	for (const auto& [line, l]: enumerate(cache.lines)) {
 		if (cache.line_y0[line] + cache.line_height[line] < area.y1)
 			continue;
 		if (cache.line_y0[line] > area.y2)
 			continue;
+
+		// indentation lines
 		if (show_indents and l.head(2) == "\t\t") {
 			p->set_color(Theme::_default.text.with_alpha(0.08f));
 			if (color_space_shaders == ColorSpace::Linear)
@@ -447,10 +449,21 @@ void Edit::draw_text(Painter* p) {
 					break;
 			}
 		}
-		if (markups.num > 0) {
+
+		// text
+		if (markups.num > 0 or annotations.num > 0) {
 			int i0 = cache.line_first_index[line];
 			int i1 = i0 + l.num;
 			float x0 = text_x0;
+
+			for (const auto& m: annotations)
+				if (m.i1 >= i0 and m.i0 <= i1) {
+					p->set_color(Red.with_alpha(0.2f));
+					const auto p0 = index_to_xy(max(m.i0, i0));
+					const auto p1 = index_to_xy(min(m.i1, i1));
+					p->draw_rect({p0.x, p1.x, p0.y, p1.y + line_height});
+				}
+
 			for (const auto& m: markups) {
 				if (m.i1 >= i0 and m.i0 <= i1) {
 					if (m.i0 > i0) {
@@ -545,6 +558,11 @@ void Edit::delete_selection() {
 void Edit::_replace_range(Index i0, Index i1, const string& t) {
 	clean_markup(i0, i1);
 	for (auto& m: markups)
+		if (m.i0 >= i1) {
+			m.i0 += (i0 - i1) + t.num;
+			m.i1 += (i0 - i1) + t.num;
+		}
+	for (auto& m: annotations)
 		if (m.i0 >= i1) {
 			m.i0 += (i0 - i1) + t.num;
 			m.i1 += (i0 - i1) + t.num;
@@ -723,6 +741,13 @@ void Edit::draw_line_numbers(Painter* p, const color& bg) {
 	p->set_color(alt_background ? Theme::_default.background : color::mix(Theme::_default.background_active, bg, 0.7f));
 	p->draw_rect({area.x1, area.x1 + line_number_area_width, area.y1, area.y2});
 
+
+	for (const auto& m: annotations) {
+		const auto p0 = index_to_xy(m.i0);
+		p->set_color(Red.with_alpha(0.2f));
+		p->draw_rect({area.x1, area.x1 + line_number_area_width, p0.y, p0.y + cache.line_height[0]});
+	}
+
 	int cursor_line = index_to_line_pos(cursor_pos).line;
 	float dy = -1;
 	for (const auto& [l, y0]: enumerate(cache.line_y0))
@@ -746,6 +771,9 @@ void Edit::_draw(Painter *p) {
 
 	if (markup_dirty) {
 		base::inplace_sort(markups, [] (const Markup& a, const Markup& b) {
+			return a.i0 <= b.i0;
+		});
+		base::inplace_sort(annotations, [] (const Markup& a, const Markup& b) {
 			return a.i0 <= b.i0;
 		});
 		markup_dirty = false;
@@ -855,8 +883,13 @@ Edit::Index Edit::prior_index(Index index) const {
 }
 
 void Edit::add_markup(const Markup& m) {
-	markups.add(m);
-	markup_dirty = true;
+	if (m.flags >= FontFlags::Error) {
+		annotations.add(m);
+		markup_dirty = true;
+	} else {
+		markups.add(m);
+		markup_dirty = true;
+	}
 	request_redraw();
 }
 
@@ -881,6 +914,12 @@ void Edit::clean_markup(Index i0, Index i1) {
 		}
 	for (const auto& m: to_add)
 		add_markup(m);
+
+	// annotations... meh :P
+	base::remove_if(annotations, [i0, i1] (const Markup& m) {
+		return i0 < m.i1 and i1 > m.i0;
+	});
+
 	markup_dirty = true;
 	request_redraw();
 }

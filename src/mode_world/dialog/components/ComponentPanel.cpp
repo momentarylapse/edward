@@ -39,6 +39,8 @@
 #include <lib/ygraphics/graphics-impl.h>
 #include <y/helper/ResourceManager.h>
 
+#include "lib/kaba/parser/Parser.h"
+
 ComponentContentsPanel::ComponentContentsPanel(DataWorld* _data, int _index) : Node<Panel>(p2s(this)) {
 	data = _data;
 	index = _index;
@@ -208,8 +210,11 @@ Dialog component-panel ''
 		}
 	});
 	event("edit", [this] {
-		if (entity_index >= 0 and component_index >= 0 and user_component)
-			data->session->universal_edit(FD_SCRIPT, data->entity(entity_index)->components[component_index]->component_type->owner->module->filename, false);
+		if (entity_index >= 0 and component_index >= 0 and user_component) {
+			auto t = data->entity(entity_index)->components[component_index]->component_type;
+			int offset = t->owner->parser->Exp.token_offset(t->token_id);
+			data->session->universal_edit(FD_SCRIPT, t->owner->module->filename, false, offset);
+		}
 	});
 }
 

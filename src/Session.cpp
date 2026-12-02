@@ -290,17 +290,19 @@ Path make_absolute_path(Session *session, int type, const Path &filename, bool r
 	return filename;
 }
 
-void Session::universal_edit(int type, const Path &_filename, bool relative_path) {
+// TODO offset -> generic Any parameter
+void Session::universal_edit(int type, const Path &_filename, bool relative_path, int offset) {
 	Path filename = make_absolute_path(this, type, add_extension_if_needed(this, type, _filename), relative_path);
 
 	// already open?
 	for (auto d: documents)
 		if (d->filename() == filename) {
 			set_active_doc(d);
+			d->cur_mode->on_command(format("jump-to:%d", offset));
 			return;
 		}
 
-	emit_doc().then([this, type, filename] (DocumentSession* doc) {
+	emit_doc().then([type, filename, offset] (DocumentSession* doc) {
 		switch (type){
 			/*case -1:
 				if (filename.basename() == "config.txt")
@@ -338,7 +340,14 @@ void Session::universal_edit(int type, const Path &_filename, bool relative_path
 			case FD_SCRIPT:
 			case FD_SHADERFILE:
 			case FD_TEMPLATE:
-				doc->set_root_mode("coding/ModeCoding", Any::Dict{{{"_filename_to_load", Any(str(filename))}}});
+				// TODO doc.data ... load
+				doc->set_root_mode("coding/ModeCoding", Any::Dict{
+					{
+						{"_filename_to_load", Any(str(filename))}
+					}});
+				xhui::run_later(0.1f, [doc, offset] {
+					doc->cur_mode->on_command(format("jump-to:%d", offset));
+				});
 #if 0
 				if (!doc->mode_coding)
 					doc->mode_coding = new ModeCoding(doc);

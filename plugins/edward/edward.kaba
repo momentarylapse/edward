@@ -5,7 +5,7 @@ use async.*
 use yrenderer
 use yengine
 use hui
-use coding.*
+use coding
 use out .common.*
 use out .multiview.*
 use out .world.*
@@ -142,12 +142,14 @@ class extern Storage
 
 
 class extern Session
+	var out_errors_clear: obs.Source
+	var out_error_found: obs.XSource[coding.File.Error]
 	var ctx: yrenderer.Context&
 	var resource_manager: ResourceManager&
 	var drawing_helper: DrawingHelper&
 	var line_helper: yrenderer.LineHelper&
 	var storage: Storage&
-	var coding_session: owned![CodingSession]
+	var coding_session: owned![coding.Session]
 	var win: hui.Window&
 	var cur_doc: DocumentSession&
 
@@ -155,7 +157,7 @@ class extern Session
 	func extern static guess_root_directory(filename: os.Path) -> os.Path
 	func extern mut universal_new(type: DataType)
 	func extern mut universal_open(type: DataType)
-	func extern mut universal_edit(type: DataType, filename: os.Path, relative: bool)
+	func extern mut universal_edit(type: DataType, filename: os.Path, relative: bool, offset=0)
 
 	func extern info(message: string)
 	func extern warning(message: string)

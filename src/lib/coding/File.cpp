@@ -216,16 +216,10 @@ void File::update(const string& text) {
 
 		// read errors
 		for (const auto& e: new_context->get_errors()) {
-			const auto& l = e.locations.back();
-			int offset = 0;
-			if (e.locations.num == 1) {
-				offset = text_line_column_to_offset(text, l.line, l.column);
-			} else {
-				try {
-					offset = text_line_column_to_offset(os::fs::read_text(l.filename), l.line, l.column);
-				} catch (...) {}
-			}
-			errors.add({l.filename, e.message, offset});
+			Array<Location> locations;
+			for (const auto& l: e.locations)
+				locations.add({l.filename, l.offset, l.line, l.column});
+			errors.add({e.message, locations});
 		}
 	}
 }
@@ -499,9 +493,10 @@ base::optional<SymbolInfo> node_info(const CodeContext& ci, kaba::Node* n) {
 		SymbolInfo o;
 		o.description = description;
 		if (m->tree and m->tree->parser) {
-			o.filename = m->filename;
-			o.position = m->tree->parser->Exp.token_offset(token_id);
-			o.line = m->tree->parser->Exp.token_physical_line_no(token_id);
+			o.location.filename = m->filename;
+			o.location.offset = m->tree->parser->Exp.token_offset(token_id);
+			o.location.line = m->tree->parser->Exp.token_physical_line_no(token_id);
+			o.location.column = m->tree->parser->Exp.token_line_offset(token_id);
 			return o;
 		}
 		return o;

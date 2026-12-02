@@ -118,7 +118,7 @@ public:
 
 
 void export_package_xhui(kaba::IExporter* e) {
-	e->package_info("hui", "0.23");
+	e->package_info("hui", "0.24");
 
 
 //	e->link_class_func("future[Color].__init__", &kaba::generic_init<kaba::KabaFuture<color>>);
@@ -551,6 +551,13 @@ void export_package_xhui(kaba::IExporter* e) {
 	add_enum("NUM_KEYS", TypeInt32,hui::NUM_KEYS);
 	add_enum("KEY_ANY", TypeInt32, hui::KEY_ANY);
 #endif
+
+	e->declare_enum("FontFlags.NONE", xhui::FontFlags::None);
+	e->declare_enum("FontFlags.BOLD", xhui::FontFlags::Bold);
+	e->declare_enum("FontFlags.ITALIC", xhui::FontFlags::Italic);
+	e->declare_enum("FontFlags.UNDERLINE", xhui::FontFlags::Underline);
+	e->declare_enum("FontFlags.ERROR", xhui::FontFlags::Error);
+
 
 	e->declare_class_size("Theme", sizeof(xhui::Theme));
 	e->declare_class_element("Theme.font_size", &xhui::Theme::font_size);

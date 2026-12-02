@@ -51,10 +51,20 @@ struct Label {
 	int level = 0;
 };
 
-struct Error {
+struct Location {
 	Path filename;
+	int offset;
+	int line, column;
+};
+
+struct Error {
 	string message;
-	int position;
+	Array<Location> locations;
+};
+
+struct SymbolInfo {
+	string description;
+	Location location;
 };
 
 class Parser : public VirtualBase {
@@ -86,12 +96,6 @@ public:
 	virtual Array<Markup> create_markup(const string& text, int offset);
 
 	Array<Markup> create_markup_default(const string& text, int offset);
-	struct SymbolInfo {
-		string description;
-		Path filename;
-		int position = -1;
-		int line = -1;
-	};
 };
 
 class ParserDB {

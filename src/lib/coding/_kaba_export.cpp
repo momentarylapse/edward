@@ -10,22 +10,25 @@ void _export_package_coding_internal(kaba::IExporter* e) {
 	e->declare_class_element("Markup.end", &Markup::end);
 	e->declare_class_element("Markup.type", &Markup::type);
 
-	e->declare_class_size("File.Label", sizeof(Label));
-	e->declare_class_element("File.Label.category", &Label::category);
-	e->declare_class_element("File.Label.name", &Label::name);
-	e->declare_class_element("File.Label.line", &Label::line);
-	e->declare_class_element("File.Label.level", &Label::level);
+	e->declare_class_size("Label", sizeof(Label));
+	e->declare_class_element("Label.category", &Label::category);
+	e->declare_class_element("Label.name", &Label::name);
+	e->declare_class_element("Label.line", &Label::line);
+	e->declare_class_element("Label.level", &Label::level);
+
+	e->declare_class_size("Location", sizeof(coding::Location));
+	e->declare_class_element("Location.filename", &coding::Location::filename);
+	e->declare_class_element("Location.offset", &coding::Location::offset);
+	e->declare_class_element("Location.line", &coding::Location::line);
+	e->declare_class_element("Location.column", &coding::Location::column);
 
 	e->declare_class_size("File.Error", sizeof(coding::Error));
-	e->declare_class_element("File.Error.filename", &coding::Error::filename);
 	e->declare_class_element("File.Error.message", &coding::Error::message);
-	e->declare_class_element("File.Error.position", &coding::Error::position);
+	e->declare_class_element("File.Error.locations", &coding::Error::locations);
 
-	e->declare_class_size("File.SymbolInfo", sizeof(Parser::SymbolInfo));
-	e->declare_class_element("File.SymbolInfo.description", &Parser::SymbolInfo::description);
-	e->declare_class_element("File.SymbolInfo.filename", &Parser::SymbolInfo::filename);
-	e->declare_class_element("File.SymbolInfo.position", &Parser::SymbolInfo::position);
-	e->declare_class_element("File.SymbolInfo.line", &Parser::SymbolInfo::line);
+	e->declare_class_size("SymbolInfo", sizeof(SymbolInfo));
+	e->declare_class_element("SymbolInfo.description", &SymbolInfo::description);
+	e->declare_class_element("SymbolInfo.location", &SymbolInfo::location);
 
 	e->declare_class_size("AutoCompleteData", sizeof(AutoCompleteData));
 	e->declare_class_element("AutoCompleteData.offset", &AutoCompleteData::offset);
@@ -35,11 +38,11 @@ void _export_package_coding_internal(kaba::IExporter* e) {
 	e->declare_class_element("AutoCompleteData.Item.name", &AutoCompleteData::Item::name);
 	e->declare_class_element("AutoCompleteData.Item.context", &AutoCompleteData::Item::context);
 
-	e->declare_class_size("CodingSession", sizeof(coding::Session));
-	e->link_class_func("CodingSession.__init__", &kaba::generic_init<coding::Session>);
-	e->link_class_func("CodingSession.__delete__", &kaba::generic_delete<coding::Session>);
-	e->link_class_func("CodingSession.create_file", &coding::Session::create_file);
-	e->link_class_func("CodingSession.get_theme", &coding::Session::get_theme);
+	e->declare_class_size("Session", sizeof(coding::Session));
+	e->link_class_func("Session.__init__", &kaba::generic_init<coding::Session>);
+	e->link_class_func("Session.__delete__", &kaba::generic_delete<coding::Session>);
+	e->link_class_func("Session.create_file", &coding::Session::create_file);
+	e->link_class_func("Session.get_theme", &coding::Session::get_theme);
 
 
 	e->declare_class_size("File", sizeof(File));
@@ -68,6 +71,6 @@ void _export_package_coding_internal(kaba::IExporter* e) {
 }
 
 void export_package_coding(kaba::IExporter* e) {
-	e->package_info("coding", "0.2");
+	e->package_info("coding", "0.5");
 	_export_package_coding_internal(e);
 }

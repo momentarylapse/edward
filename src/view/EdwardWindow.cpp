@@ -39,6 +39,13 @@
 #include <Session.h>
 #include <cmath>
 
+#include "lib/coding/highlight/BaseParser.h"
+#include "lib/xhui/controls/ListView.h"
+
+
+namespace xhui {
+	string create_rounded_icon(int N, const color& c);
+}
 
 extern string AppName;
 
@@ -53,6 +60,57 @@ string nice_path(const Path& p) {
 	return str(p);
 }
 
+class ErrorPanel: public obs::Node<xhui::Panel> {
+public:
+	Session* session;
+	Array<coding::Error> errors;
+	string icon_error;
+
+	ErrorPanel(EdwardWindow* window) : obs::Node<Panel>("error-panel") {
+		//editor_window = window;
+		session = window->session.get();
+		from_source(R"foodelim(
+Panel error-panel 'Errors'
+	ListView list 'icon\\message\\file' nobar height=120 margintop=8
+)foodelim");
+
+		icon_error = xhui::create_rounded_icon(12, color::from_hsb(0, 1, 0.6f));
+
+		auto list = (xhui::ListView*)get_control("list");
+		list->column_factories[0].f_create = [] (const string& _id) {
+			return xhui::create_control("Image", "!padding=4", _id);
+		};
+		list->column_factories[0].f_set = [] (Control* c, const string& t) {
+			c->set_option("image", t);
+		};
+		list->column_factories[1].f_create = [] (const string& _id) {
+			return xhui::create_control("Label", "!padding=2,bold", _id);
+		};
+		list->column_factories[2].f_create = [] (const string& _id) {
+			return xhui::create_control("Label", "!padding=2,markup", _id);
+		};
+
+		session->out_errors_clear >> create_sink([this] {
+			errors.clear();
+			reset("list");
+			set_visible(id, false);
+		});
+		session->out_error_found >> create_data_sink<coding::Error>([this] (const coding::Error& e) {
+			errors.add(e);
+			set_visible(id, true);
+			add_string("list", format("%s\\%s\\<span alpha=20%%>%s: line %d</span>", icon_error, e.message, nice_path(e.locations[0].filename), e.locations[0].line + 1));
+		});
+		event("list", [this] {
+			int n = get_int("list");
+			if (n >= 0 and n < errors.num) {
+				const auto& e = errors[n];
+				const auto& l = e.locations.back();
+				session->universal_edit(FD_SCRIPT, l.filename, false, l.offset);
+			}
+		});
+		set_visible(id, false);
+	}
+};
 
 EdwardWindow::EdwardWindow(xfer<Session> _session) : obs::Node<xhui::Window>(AppName, 1024, 768),
 	in_redraw(this, [this] {
@@ -83,7 +141,7 @@ EdwardWindow::EdwardWindow(xfer<Session> _session) : obs::Node<xhui::Window>(App
 	session = _session;
 
 	from_source(R"foodelim(
-Dialog x x padding=0
+Window x '' padding=0
 	Grid grid '' spacing=0
 		Grid ? '' spacing=0
 			MenuBar menu '' main expandx
@@ -94,7 +152,10 @@ Dialog x x padding=0
 		Overlay ? ''
 			Grid main-grid '' spacing=0
 				.
-				TabControl tab 'a' nobar
+				Grid document-grid '' spacing=0
+					TabControl tab 'a' nobar
+					---|
+					.
 			DrawingArea overlay-area '' ignorehover
 )foodelim");
 
@@ -154,15 +215,15 @@ Dialog x x padding=0
 		session->line_helper = new yrenderer::LineHelper;
 		session->material_preview_manager = new MaterialPreviewManager(session.get());
 		try {
-			session->ctx->load_shader_module("module-basic-data.shader");
-			session->ctx->load_shader_module("module-basic-interface.shader");
-			session->ctx->load_shader_module("module-vertex-default.shader");
-			session->ctx->load_shader_module("module-vertex-animated.shader");
-			session->ctx->load_shader_module("module-light-sources-default.shader");
-			session->ctx->load_shader_module("module-shadows-pcf.shader");
-			session->ctx->load_shader_module("module-lighting-pbr.shader");
-			session->ctx->load_shader_module("module-fog-simple.shader");
-			session->ctx->load_shader_module("forward/module-surface.shader");
+			REQUIRED(session->ctx->load_shader_module("module-basic-data.shader"));
+			REQUIRED(session->ctx->load_shader_module("module-basic-interface.shader"));
+			REQUIRED(session->ctx->load_shader_module("module-vertex-default.shader"));
+			REQUIRED(session->ctx->load_shader_module("module-vertex-animated.shader"));
+			REQUIRED(session->ctx->load_shader_module("module-light-sources-default.shader"));
+			REQUIRED(session->ctx->load_shader_module("module-shadows-pcf.shader"));
+			REQUIRED(session->ctx->load_shader_module("module-lighting-pbr.shader"));
+			REQUIRED(session->ctx->load_shader_module("module-fog-simple.shader"));
+			REQUIRED(session->ctx->load_shader_module("forward/module-surface.shader"));
 		} catch(Exception& e) {
 			msg_error(e.message());
 		}
@@ -304,12 +365,18 @@ Dialog x x padding=0
 	});
 
 	project_panel = new ProjectPanel(this);
-	embed("main-grid", 0, 0, project_panel);
+	embed("main-grid", 0, 0, project_panel.get());
+
+	error_panel = new ErrorPanel(this);
+	embed("document-grid", 0, 1, error_panel.get());
+
 
 	/*xhui::run_repeated(0.5f, [this] {
 		request_redraw();
 	});*/
 }
+
+EdwardWindow::~EdwardWindow() = default;
 
 void EdwardWindow::on_key_down(int key) {
 }

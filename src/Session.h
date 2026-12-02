@@ -36,6 +36,7 @@ namespace kaba {
 	class Context;
 }
 namespace coding {
+	struct Error;
 	class Session;
 }
 class DocumentSession;
@@ -75,13 +76,15 @@ public:
 	obs::source out_project_loaded{this, "project-loaded"};
 	obs::source out_document_switched{this, "document-switched"};
 	obs::source out_mode_switched{this, "mode-switched"};
+	obs::source out_errors_clear{this, "errors-clear"};
+	obs::xsource<coding::Error> out_error_found{this, "error-found"};
 
 	void on_command(const string &id);
 	void on_close();
 
 	void universal_new(int type);
 	void universal_open(int preferred_type);
-	void universal_edit(int type, const Path &filename, bool relative_path);
+	void universal_edit(int type, const Path &filename, bool relative_path, int offset=0);
 
 	void info(const string &message);
 	void warning(const string &message);

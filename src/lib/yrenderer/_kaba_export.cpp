@@ -594,7 +594,7 @@ void _export_package_yrenderer_internal(kaba::IExporter* ext) {
 }
 
 void export_package_yrenderer(kaba::IExporter* ext) {
-	ext->package_info("yrenderer", "0.25");
+	ext->package_info("yrenderer", "0.26");
 	_export_package_yrenderer_internal(ext);
 }
 

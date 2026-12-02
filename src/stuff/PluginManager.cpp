@@ -47,14 +47,15 @@ PluginManager::~PluginManager() = default;
 void PluginManager::execute(const Path& filename) {
 	cur_session = session;
 	//kaba::config.directory = "";
-	try {
-		auto s = session->kaba_ctx->_load_module_throw(filename, false);
-		typedef void func_t();
-		if (auto f = (func_t*)s->match_function("main", "void", {}))
-			f();
-	} catch(kaba::Exception& e) {
-		session->error(e.message());
+	auto x = session->kaba_ctx->load_module(filename, kaba::CompilerFlags::None);
+	if (x.has_error()) {
+		session->error(session->kaba_ctx->get_errors()[0].str());
+		return;
 	}
+	auto m = *x;
+	typedef void func_t();
+	if (auto f = (func_t*)m->match_function("main", "void", {}))
+		f();
 
 	//kaba::DeleteAllScripts(true, true);
 }
@@ -136,10 +137,10 @@ void PluginManager::find_plugins() {
 
 const kaba::Class* PluginManager::find_class(const Path &filename, const string &parent) {
 	//kaba::config.directory = "";
-	auto s = session->kaba_ctx->_load_module_throw(filename, false);
-	for (auto c: s->classes())
-		if (c->is_derived_from_s(parent))
-			return c;
+	if (auto m = session->kaba_ctx->load_module(filename, kaba::CompilerFlags::None))
+		for (auto c: (*m)->classes())
+			if (c->is_derived_from_s(parent))
+				return c;
 
 	//throw Exception(format("no class derived from '%s' defined", parent));
 	return nullptr;
@@ -224,13 +225,12 @@ Array<const kaba::Class*> PluginManager::enumerate_classes(const string& full_ba
 		for (auto &f: files) {
 			if (f.is_in("yengine") != is_edward_dir)
 				continue;
-			try {
-				auto s = session->kaba_ctx->_load_module_throw(dir | f, false);//, true);
-				for (auto c: s->classes())
+			if (auto m = session->kaba_ctx->load_module(dir | f, kaba::CompilerFlags::None)) {
+				for (auto c: (*m)->classes())
 					if (c->is_derived_from_s(full_base_class) and c->name != base_class)
 						r.add(c);
-			} catch (Exception &e) {
-				msg_error(e.message());
+			} else {
+				msg_error(session->kaba_ctx->get_errors()[0].str());
 			}
 		}
 	};
@@ -247,9 +247,8 @@ plugin::InstanceData PluginManager::describe_class(const kaba::Class* type, cons
 
 
 void PluginManager::update_class(plugin::InstanceData& _c) {
-	try {
-		auto s = session->kaba_ctx->_load_module_throw(session->storage->root_dir_kind[FD_SCRIPT] | _c.filename, true);
-		for (auto c: s->classes())
+	if (auto m = session->kaba_ctx->load_module(session->storage->root_dir_kind[FD_SCRIPT] | _c.filename, kaba::CompilerFlags::JustParse)) {
+		for (auto c: (*m)->classes())
 			if (c->name == _c.class_name) {
 				auto variables = load_variables(c);
 				for (const auto& v: variables) {
@@ -261,8 +260,8 @@ void PluginManager::update_class(plugin::InstanceData& _c) {
 						_c.variables.add(v);
 				}
 			}
-	} catch (Exception &e) {
-		msg_error(e.message());
+	} else {
+		msg_error(session->kaba_ctx->get_errors()[0].str());
 	}
 }
 

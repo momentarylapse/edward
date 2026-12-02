@@ -12,7 +12,7 @@ ProjectPanel::ProjectPanel(EdwardWindow *window) : obs::Node<Panel>("project-pan
 	editor_window = window;
 	session = editor_window->session.get();
 	from_source(R"foodelim(
-Dialog project-panel 'Project' width=250
+Panel project-panel 'Project' width=250
 	Grid ? '' class=card
 		Group ? 'Project'
 			Grid ? ''

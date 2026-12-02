@@ -11,7 +11,8 @@ enum class FontFlags {
 	None = 0,
 	Bold = 1,
 	Italic = 2,
-	Underline = 4
+	Underline = 4,
+	Error = 8
 };
 
 FontFlags operator|(FontFlags a, FontFlags b);
@@ -127,6 +128,7 @@ public:
 		color col;
 	};
 	Array<Markup> markups;
+	Array<Markup> annotations;
 	bool markup_dirty = false;
 	void add_markup(const Markup& m);
 	void clean_markup(Index i0, Index i1);

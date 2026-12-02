@@ -294,6 +294,8 @@ void Panel::expand(const string& id, bool expanded) {
 }
 
 void Panel::set_visible(const string& id, bool visible) {
+	if (id == this->id)
+		this->visible = visible;
 	for (auto& c: controls)
 		if (c->id == id)
 			c->visible = visible;

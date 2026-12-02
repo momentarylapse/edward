@@ -15,6 +15,7 @@ class Session;
 class Mode;
 class DocumentSwitcher;
 class ProjectPanel;
+class ErrorPanel;
 
 class EdwardWindow : public obs::Node<xhui::Window> {
 public:
@@ -32,6 +33,7 @@ public:
 	xhui::MenuBar* project_menu_bar;
 
 	explicit EdwardWindow(xfer<Session> session);
+	~EdwardWindow() override;
 
 	void on_key_down(int key) override;
 	void on_key_up(int key_code) override;
@@ -41,6 +43,7 @@ public:
 	Mode* cur_mode() const;
 
 	DocumentSwitcher* switcher = nullptr;
-	ProjectPanel* project_panel = nullptr;
+	shared<ProjectPanel> project_panel;
+	shared<ErrorPanel> error_panel;
 };
 
