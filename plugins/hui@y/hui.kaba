@@ -339,9 +339,9 @@ func extern parse_resource(buffer: string, literally: bool) -> Resource
 # enum... FIXME
 let KEY_CONTROL = 1<<8
 let KEY_SHIFT = 1<<9
-let KEY_ALT = 1<<10
-let KEY_META = 1<<11
-let KEY_SUPER = 1<<12
+let KEY_ALT = 1<<10 # mac: "option"
+let KEY_SUPER = 1<<11 # pc: "windows", mac: "command"
+let KEY_META = 1<<12
 let KEY_HYPER = 1<<13
 
 let KEY_LEFT_CONTROL = 0

@@ -15,7 +15,7 @@ class Session;
 class Mode;
 class DocumentSwitcher;
 class ProjectPanel;
-class ErrorPanel;
+class LogPanel;
 
 class EdwardWindow : public obs::Node<xhui::Window> {
 public:
@@ -44,6 +44,6 @@ public:
 
 	DocumentSwitcher* switcher = nullptr;
 	shared<ProjectPanel> project_panel;
-	shared<ErrorPanel> error_panel;
+	shared<LogPanel> log_panel;
 };
 

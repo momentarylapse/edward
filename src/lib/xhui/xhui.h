@@ -159,8 +159,10 @@ enum {
 	KEY_ANY,
 	KEY_CONTROL = 256,
 	KEY_SHIFT = 512,
-	KEY_ALT = 1024,
-	KEY_SUPER = 2048 // mac: command
+	KEY_ALT = 1024, // mac: "option"
+	KEY_SUPER = 2048, // pc: "windows", mac: "command"
+	KEY_META = 4096, // NOPE
+	KEY_HYPER = 8192 // NOPE
 };
 
 namespace event_id {

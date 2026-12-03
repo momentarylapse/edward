@@ -395,6 +395,16 @@ void Edit::draw_text(Painter* p) {
 	}
 	float tab_dx = p->get_str_width("\t");
 
+
+	// annotations
+	for (const auto& m: annotations) {
+		const auto p0 = index_to_xy(m.i0);
+		p->set_color(Red.with_alpha(0.08f));
+		if (color_space_shaders == ColorSpace::Linear)
+			p->set_color(Red.with_alpha(0.018f));
+		p->draw_rect({area.x1, area.x2, p0.y, p0.y + cache.line_height[0]});
+	}
+
 	// highlight current line?
 	if (multiline and enabled) {
 		const vec2 pos = index_to_xy(cursor_pos);
@@ -458,10 +468,14 @@ void Edit::draw_text(Painter* p) {
 
 			for (const auto& m: annotations)
 				if (m.i1 >= i0 and m.i0 <= i1) {
-					p->set_color(Red.with_alpha(0.2f));
+					p->set_color(Red.with_alpha(0.20f));
+					if (color_space_shaders == ColorSpace::Linear)
+						p->set_color(Red.with_alpha(0.10f));
 					const auto p0 = index_to_xy(max(m.i0, i0));
 					const auto p1 = index_to_xy(min(m.i1, i1));
+					//p->set_roundness(Theme::_default.button_radius);
 					p->draw_rect({p0.x, p1.x, p0.y, p1.y + line_height});
+					p->set_roundness(0);
 				}
 
 			for (const auto& m: markups) {
@@ -744,8 +758,12 @@ void Edit::draw_line_numbers(Painter* p, const color& bg) {
 
 	for (const auto& m: annotations) {
 		const auto p0 = index_to_xy(m.i0);
-		p->set_color(Red.with_alpha(0.2f));
+		p->set_color(Red.with_alpha(0.20f));
+		if (color_space_shaders == ColorSpace::Linear)
+			p->set_color(Red.with_alpha(0.10f));
+		p->set_roundness(cache.line_height[0]/2);
 		p->draw_rect({area.x1, area.x1 + line_number_area_width, p0.y, p0.y + cache.line_height[0]});
+		p->set_roundness(0);
 	}
 
 	int cursor_line = index_to_line_pos(cursor_pos).line;

@@ -248,17 +248,12 @@ base::result<shared<Module>> Context::load_module(const Path& filename, Compiler
 			return ps;
 
 	// read file
-	auto source = os::fs::read_text2(_filename);
-	if (source.has_error()) {
-		loading_module_stack.pop();
-		return source.error();
-	}
+	RESULT_PROPAGATE_ERROR(source, os::fs::read_text2(_filename), x);
 
-	return create_module_for_source(*source, filename, flags);
+	return create_module_for_source(source, filename, flags);
 }
 
 base::result<shared<Module>> Context::create_module_for_source(const string& source, const Path& filename, CompilerFlags flags) {
-
 	bool just_analyse = flags == CompilerFlags::JustParse;
 
 	//msg_write("loading " + filename.str());
@@ -314,7 +309,7 @@ base::result_void Context::execute_single_command(const string &cmd) {
 	}
 
 // find expressions
-	parser->Exp.analyse(tree, cmd);
+	RESULT_PROPAGATE_ERROR_VOID_CLEANUP(parser->Exp.analyse(tree, cmd), compile_context_end());
 	if (parser->Exp.empty()) {
 		compile_context_end();
 		return base::result_success();
@@ -372,7 +367,7 @@ base::result_void Context::execute_single_command(const string &cmd) {
 		tree->show("parse:a");
 
 // compile
-	Compiler::compile(s.get());
+	RESULT_PROPAGATE_ERROR_VOID_CLEANUP(Compiler::compile(s.get()), compile_context_end());
 
 
 	if (config.target.interpreted) {

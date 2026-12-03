@@ -60,17 +60,17 @@ string nice_path(const Path& p) {
 	return str(p);
 }
 
-class ErrorPanel: public obs::Node<xhui::Panel> {
+class LogPanel: public obs::Node<xhui::Panel> {
 public:
 	Session* session;
 	Array<coding::Error> errors;
 	string icon_error;
 
-	ErrorPanel(EdwardWindow* window) : obs::Node<Panel>("error-panel") {
+	LogPanel(EdwardWindow* window) : obs::Node<Panel>("log-panel") {
 		//editor_window = window;
 		session = window->session.get();
 		from_source(R"foodelim(
-Panel error-panel 'Errors'
+Panel log-panel 'Log'
 	ListView list 'icon\\message\\file' nobar height=120 margintop=8
 )foodelim");
 
@@ -98,7 +98,8 @@ Panel error-panel 'Errors'
 		session->out_error_found >> create_data_sink<coding::Error>([this] (const coding::Error& e) {
 			errors.add(e);
 			set_visible(id, true);
-			add_string("list", format("%s\\%s\\<span alpha=20%%>%s: line %d</span>", icon_error, e.message, nice_path(e.locations[0].filename), e.locations[0].line + 1));
+			const auto& l = e.locations.back();
+			add_string("list", format("%s\\%s\\<span alpha=20%%>%s: line %d</span>", icon_error, e.message, nice_path(l.filename), l.line + 1));
 		});
 		event("list", [this] {
 			int n = get_int("list");
@@ -367,8 +368,8 @@ Window x '' padding=0
 	project_panel = new ProjectPanel(this);
 	embed("main-grid", 0, 0, project_panel.get());
 
-	error_panel = new ErrorPanel(this);
-	embed("document-grid", 0, 1, error_panel.get());
+	log_panel = new LogPanel(this);
+	embed("document-grid", 0, 1, log_panel.get());
 
 
 	/*xhui::run_repeated(0.5f, [this] {

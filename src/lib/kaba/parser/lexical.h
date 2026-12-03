@@ -2,7 +2,8 @@
 #ifndef SRC_LIB_KABA_PARSER_LEXICAL_H_
 #define SRC_LIB_KABA_PARSER_LEXICAL_H_
 
-#include "../../base/base.h"
+#include <lib/base/base.h>
+#include <lib/base/error.h>
 #include <functional>
 
 namespace kaba {
@@ -54,7 +55,7 @@ struct ExpressionBuffer {
 	string line_str(Line *l) const;
 	void show();
 
-	void analyse(SyntaxTree *ps, const string &source); // throws!
+	base::result_void analyse(SyntaxTree *ps, const string &source);
 	bool analyse_expression(const char *source, int &pos, ExpressionBuffer::Line *l, int &line_no);
 	bool analyse_line(const char *source, ExpressionBuffer::Line *l, int &line_no);
 	void analyse_logical_line(const char *source, ExpressionBuffer::Line *l, int &line_no);
@@ -84,6 +85,7 @@ struct ExpressionBuffer {
 	void next_line();
 	bool end_of_file() const;
 	void jump(int token_id);
+	void skip_to_next_line_with_indent(int indent);
 
 	std::function<void()> do_error_endl;
 	void do_error_analyse(const string& msg, int pos, int line_no, int offset);
