@@ -20,6 +20,7 @@ public:
 	float font_size;
 	bool bold = false;
 	bool italic = false;
+	bool monospace = false;
 	bool url = false;
 	bool markup = false;
 	bool ellipsis = false;

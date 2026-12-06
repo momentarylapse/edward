@@ -39,7 +39,7 @@ vec2 Label::get_content_min_size() const {
 				//auto l = TextLayout::from_format_string(title, );
 
 			} else {
-				auto face = global_font_manager->pick(Theme::_default.font_name, bold, italic);
+				auto face = global_font_manager->pick(monospace ? "monospace" : Theme::_default.font_name, bold, italic);
 				auto dim = global_text_cache->get_dimensions(title, face, font_size, ui_scale);
 				text_w = dim.bounding_width / ui_scale;
 				text_h = dim.inner_height() / ui_scale;
@@ -65,6 +65,7 @@ void Label::_draw(Painter *p) {
 			p->set_color(White.with_alpha(0.35f));
 		p->draw_ximage({area.center() - size/2, area.center() + size/2}, image);
 	} else if (markup) {
+		p->set_font(monospace ? "monospace" : Theme::_default.font_name, font_size, bold, italic);
 		auto l = TextLayout::from_format_string(p, title, font_size);
 		text_h = l.box.height();
 		text_w = l.box.width();
@@ -77,7 +78,7 @@ void Label::_draw(Painter *p) {
 		if (!enabled)
 			p->set_color(Theme::_default.text_disabled);
 
-		p->set_font(Theme::_default.font_name, font_size, bold, italic);
+		p->set_font(monospace ? "monospace" : Theme::_default.font_name, font_size, bold, italic);
 		auto title_eff = title;
 		auto dim = global_text_cache->get_dimensions(title, p->face, font_size, ui_scale);
 		if (ellipsis and dim.bounding_width / ui_scale > area.width() - padding.width()) {
@@ -124,6 +125,8 @@ void Label::set_option(const string& key, const string& value) {
 		bold = (value == "") ? true : value._bool();
 	} else if (key == "italic") {
 		italic = true;
+	} else if (key == "monospace") {
+		monospace = true;
 	} else if (key == "big") {
 		font_size = Theme::_default.font_size_big;
 	} else if (key == "small") {

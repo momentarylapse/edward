@@ -84,7 +84,7 @@ Panel log-panel 'Log'
 			c->set_option("image", t);
 		};
 		list->column_factories[1].f_create = [] (const string& _id) {
-			return xhui::create_control("Label", "!padding=2,bold", _id);
+			return xhui::create_control("Label", "!padding=2,bold,monospace", _id);
 		};
 		list->column_factories[2].f_create = [] (const string& _id) {
 			return xhui::create_control("Label", "!padding=2,markup", _id);
@@ -99,7 +99,7 @@ Panel log-panel 'Log'
 			errors.add(e);
 			set_visible(id, true);
 			const auto& l = e.locations.back();
-			add_string("list", format("%s\\%s\\<span alpha=20%%>%s: line %d</span>", icon_error, e.message, nice_path(l.filename), l.line + 1));
+			add_string("list", format("%s\\%s\\<span alpha='20%%'>%s: line %d</span>", icon_error, e.message, nice_path(l.filename), l.line + 1));
 		});
 		event("list", [this] {
 			int n = get_int("list");

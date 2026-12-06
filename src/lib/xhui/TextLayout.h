@@ -16,6 +16,7 @@ struct TextFormat {
 	float alpha;
 	bool bold;
 	bool italic;
+	bool monospace;
 };
 
 struct TextLayout {
