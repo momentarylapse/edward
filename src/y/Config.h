@@ -46,6 +46,7 @@ struct DigestedConfig {
 	int screen_width = 0;
 	int screen_height = 0;
 	ScreenMode screen_mode;
+	bool screen_hdr;
 	yrenderer::SyncMode screen_sync_mode;
 
 	float resolution_scale_min = 0;
@@ -89,6 +90,8 @@ public:
 	static const string ID_SCREEN_MODE;
 	static const string ID_SCREEN_WIDTH;
 	static const string ID_SCREEN_HEIGHT;
+	static const string ID_SCREEN_SYNC;
+	static const string ID_SCREEN_HDR;
 	static const string ID_RENDERER_PATH;
 	static const string ID_RENDERER_TARGET_FRAMERATE;
 	static const string ID_RENDERER_MIN_FRAMERATE;

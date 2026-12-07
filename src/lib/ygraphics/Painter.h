@@ -46,6 +46,7 @@ public:
 	vec2 get_str_size(const string &str) override;
 	void draw_image(const vec2 &p, const ::Image *image) override;
 	void draw_mask_image(const vec2 &p, const ::Image *image) override {}
+	void set_option(const string &key, const string &value) override;
 
 	void draw_arc(const vec2& p, float r, float w0, float w1);
 
@@ -84,6 +85,10 @@ public:
 	Shader* user_shader = nullptr;
 	Texture* user_texture = nullptr;
 	Any user_shader_data;
+	float image_scale = 1.0f;
+	string image_filter = "nearest";
+	ColorSpace color_space_input = ColorSpace::SRGB;
+	ColorSpace color_space_shaders = ColorSpace::SRGB;
 
 	bool accumulate_alpha = false;
 

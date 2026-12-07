@@ -21,6 +21,8 @@ const string RawConfig::ID_DEFAULT_FONT = "default.font";
 const string RawConfig::ID_SCREEN_MODE = "screen.mode";
 const string RawConfig::ID_SCREEN_WIDTH = "screen.width";
 const string RawConfig::ID_SCREEN_HEIGHT = "screen.height";
+const string RawConfig::ID_SCREEN_SYNC = "screen.sync";
+const string RawConfig::ID_SCREEN_HDR = "screen.hdr";
 const string RawConfig::ID_RENDERER_PATH = "renderer.path";
 const string RawConfig::ID_RENDERER_TARGET_FRAMERATE = "renderer.target-framerate";
 const string RawConfig::ID_RENDERER_MIN_FRAMERATE = "renderer.min-framerate";
@@ -119,6 +121,9 @@ void RawConfig::load(const Array<string> &arg) {
 	p.option("--wfs/--windowed-fullscreen", "windowed fullscreen mode", [this] {
 		set_str(ID_SCREEN_MODE, "windowed-fullscreen");
 	});
+	p.option("--hdr", "try using the screen in HDR mode", [this] {
+		set_bool(ID_SCREEN_HDR, true);
+	});
 	p.option("--vr", "use vr headset instead of screen/window", [this] {
 		set_str(ID_SCREEN_MODE, "vr");
 	});
@@ -208,12 +213,13 @@ DigestedConfig RawConfig::digest() const {
 	c.resolution_scale_filter = get_str(ID_RESOLUTION_SCALE_FILTER, "linear");
 	c.target_framerate = get_float(ID_RENDERER_TARGET_FRAMERATE, 60.0f);
 	c.min_framerate = get_float(ID_RENDERER_MIN_FRAMERATE, 10.0f);
-	const string pm = get_str("screen.sync", "true");
+	const string pm = get_str(ID_SCREEN_SYNC, "true");
 	c.screen_sync_mode = (yrenderer::SyncMode)2;
 	if (pm == "off" or pm == "no" or pm == "false")
 		c.screen_sync_mode = (yrenderer::SyncMode)1;
 	else if (pm == "x")
 		c.screen_sync_mode = (yrenderer::SyncMode)0;
+	c.screen_hdr = get_bool(ID_SCREEN_HDR, false);
 
 	c.shadow_box_size = get_float(ID_SHADOW_BOXSIZE, 2000);
 	c.shadow_resolution = get_int(ID_SHADOW_RESOLUTION, 1024);

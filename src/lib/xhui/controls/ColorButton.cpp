@@ -9,28 +9,18 @@
 
 namespace xhui {
 
-color color_convert(const color& c, ColorSpace from, ColorSpace to) {
-	if (from == to)
-		return c;
-	if (from == ColorSpace::Linear and to == ColorSpace::SRGB)
-		return c.linear_to_srgb();
-	if (from == ColorSpace::SRGB and to == ColorSpace::Linear)
-		return c.srgb_to_linear();
-	return c;
-}
-
 color ColorButton::color_to_user(const color &c) const {
-	return color_convert(c, color_space_display, color_space_user);
+	return c.convert(color_space_input, color_space_user);
 }
 
 color ColorButton::color_from_user(const color &c) const {
-	return color_convert(c, color_space_user, color_space_display);
+	return c.convert(color_space_user, color_space_input);
 }
 
 void draw_checkerboard(Painter* p, const rect& area);
 
 ColorButton::ColorButton(const string& id) : Button(id, "") {
-	color_space_user = ColorSpace::SRGB;
+	color_space_user = color_space_input;
 }
 
 color ColorButton::get_color() {
@@ -48,8 +38,8 @@ void ColorButton::on_click() {
 	Array<string> params;
 	if (with_alpha)
 		params.add("alpha");
-	if (color_space_user == ColorSpace::Linear)
-		params.add("linear");
+//	if (color_space_user == ColorSpace::Linear)
+//		params.add("linear");
 
 	// using "internal" (srgb) colors here:
 	ColorSelectionDialog::ask(owner, "Pick a color", _color, params).then([this] (const color& c) {

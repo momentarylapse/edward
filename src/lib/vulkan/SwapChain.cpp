@@ -11,8 +11,7 @@
 #include "SwapChain.h"
 #include "vulkan.h"
 #include "helper.h"
-
-#include <iostream>
+#include "common.h"
 #include "../os/msg.h"
 #include <cmath>
 
@@ -20,10 +19,70 @@ namespace vulkan {
 
 	string result2str(VkResult r);
 
+string format_to_string(VkFormat f) {
+	switch (f) {
+		case VK_FORMAT_R5G6B5_UNORM_PACK16:
+			return "rgb:u565";
+		case VK_FORMAT_R8G8B8A8_SRGB:
+			return "rgba:u8 sRGB";
+		case VK_FORMAT_R8G8B8A8_UNORM:
+			return "rgba:u8";
+		case VK_FORMAT_B8G8R8A8_SRGB:
+			return "bgra:u8 sRGB";
+		case VK_FORMAT_B8G8R8A8_UNORM:
+			return "bgra:u8";
+		case VK_FORMAT_A2R10G10B10_UNORM_PACK32:
+			return "argb:u2u10";
+		case VK_FORMAT_A2B10G10R10_UNORM_PACK32:
+			return "abgr:u2u10";
+		case VK_FORMAT_R16G16B16A16_UNORM:
+			return "rgba:u16";
+		case VK_FORMAT_R16G16B16A16_SFLOAT:
+			return "rgba:f16";
+		default:
+			return format("(%d)", (int)f);
+	}
+}
+
+string colorspace_to_string(VkColorSpaceKHR s) {
+	switch (s) {
+		case VK_COLOR_SPACE_SRGB_NONLINEAR_KHR:
+			return "sRGB";
+		case VK_COLOR_SPACE_DISPLAY_P3_NONLINEAR_EXT:
+			return "Display P3";
+		case VK_COLOR_SPACE_DISPLAY_P3_LINEAR_EXT:
+			return "Display P3 linear";
+		case VK_COLOR_SPACE_BT709_LINEAR_EXT:
+			return "BT709 linear";
+		case VK_COLOR_SPACE_BT709_NONLINEAR_EXT:
+			return "BT709";
+		case VK_COLOR_SPACE_BT2020_LINEAR_EXT:
+			return "BT2020 linear";
+		case VK_COLOR_SPACE_HDR10_ST2084_EXT:
+			return "HDR10 ST2084";
+		case VK_COLOR_SPACE_PASS_THROUGH_EXT:
+			return "Pass through";
+
+		case VK_COLOR_SPACE_EXTENDED_SRGB_LINEAR_EXT:
+			return "ext sRGB linear";
+		case VK_COLOR_SPACE_DCI_P3_NONLINEAR_EXT:
+			return "DCI P3";
+		case VK_COLOR_SPACE_ADOBERGB_NONLINEAR_EXT:
+			return "AdobeRGB";
+		case VK_COLOR_SPACE_EXTENDED_SRGB_NONLINEAR_EXT:
+			return "ext sRGB";
+		default:
+			return format("(%d)", (int)s);
+	}
+}
 
 
-VkSurfaceFormatKHR choose_swap_surface_format(const Array<VkSurfaceFormatKHR>& available_formats, bool gamma_correction) {
+VkSurfaceFormatKHR choose_swap_surface_format(const Array<VkSurfaceFormatKHR>& available_formats, OutputFlags flags) {
+	bool input_srgb = (int)flags & (int)OutputFlags::INPUT_SRGB;
+	bool hdr = (int)flags & (int)OutputFlags::HDR;
 	if (available_formats.num == 1 and available_formats[0].format == VK_FORMAT_UNDEFINED)
+		// fallback for evil backends...
+		// hmmm, this seems to skip linear->sRGB EOTF
 		return {VK_FORMAT_B8G8R8A8_UNORM, VK_COLOR_SPACE_SRGB_NONLINEAR_KHR};
 
 	auto best = available_formats[0];
@@ -32,15 +91,23 @@ VkSurfaceFormatKHR choose_swap_surface_format(const Array<VkSurfaceFormatKHR>& a
 		int rating = 0;
 		if (format.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
 			rating += 100;
+		if (format.colorSpace == VK_COLOR_SPACE_EXTENDED_SRGB_LINEAR_EXT)
+			rating += hdr ? 205 : 0;
+		if (format.colorSpace == VK_COLOR_SPACE_DISPLAY_P3_LINEAR_EXT)
+			rating += hdr ? 203 : 0;
+		if (format.colorSpace == VK_COLOR_SPACE_BT2020_LINEAR_EXT)
+			rating += hdr ? 200 : 0;
 
 		if (format.format == VK_FORMAT_B8G8R8A8_UNORM)
-			rating += 2;
+			rating += input_srgb ? 12 : 2;
 		if (format.format == VK_FORMAT_R8G8B8A8_UNORM)
-			rating += 1;
-		if (format.format == VK_FORMAT_B8G8R8A8_SRGB and gamma_correction)
-			rating += 12;
-		if (format.format == VK_FORMAT_R8G8B8A8_SRGB and gamma_correction)
-			rating += 11;
+			rating += input_srgb ? 11 : 1;
+		if (format.format == VK_FORMAT_B8G8R8A8_SRGB)
+			rating += input_srgb ? 2 : 12;
+		if (format.format == VK_FORMAT_R8G8B8A8_SRGB)
+			rating += input_srgb ? 1 : 11;
+		if (format.format == VK_FORMAT_R16G16B16A16_SFLOAT)
+			rating += hdr ? 20 : 0;
 
 		if (rating > best_rating) {
 			best = format;
@@ -87,8 +154,8 @@ VkExtent2D choose_swap_extent(const VkSurfaceCapabilitiesKHR& capabilities, GLFW
 
 		VkExtent2D actual_extent = {(unsigned)win_width, (unsigned)win_height};
 
-		actual_extent.width = std::max(capabilities.minImageExtent.width, std::min(capabilities.maxImageExtent.width, actual_extent.width));
-		actual_extent.height = std::max(capabilities.minImageExtent.height, std::min(capabilities.maxImageExtent.height, actual_extent.height));
+		actual_extent.width = max(capabilities.minImageExtent.width, min(capabilities.maxImageExtent.width, actual_extent.width));
+		actual_extent.height = max(capabilities.minImageExtent.height, min(capabilities.maxImageExtent.height, actual_extent.height));
 
 		return actual_extent;
 	}
@@ -158,20 +225,25 @@ xfer<RenderPass> SwapChain::create_render_pass(DepthBuffer *depth_buffer, const 
 }
 
 
-void SwapChain::rebuild(int w, int h, bool gamma_correction, SyncMode sync_mode) {
+void SwapChain::rebuild(int w, int h, OutputFlags flags, SyncMode sync_mode) {
 	width = w;
 	height = h;
 
 	const SwapChainSupportDetails swap_chain_support = query_swap_chain_support(device->physical_device, device->surface);
 
-	/*msg_write("-----SWAPCHAIN----");
-	for (auto f: swap_chain_support.formats)
-		msg_write(format("%d  %d", (int)f.format, (int)f.colorSpace));
-	msg_write("-----");*/
+	if (verbosity >= 2) {
+		msg_write("-----SWAPCHAIN----");
+		for (auto f: swap_chain_support.formats)
+			msg_write(format("%16s  --  %s", format_to_string(f.format), colorspace_to_string(f.colorSpace)));
+		msg_write("-----");
+	}
 
-	const VkSurfaceFormatKHR surface_format = choose_swap_surface_format(swap_chain_support.formats, gamma_correction);
+	const VkSurfaceFormatKHR surface_format = choose_swap_surface_format(swap_chain_support.formats, flags);
 	const VkPresentModeKHR present_mode = choose_swap_present_mode(swap_chain_support.present_modes, sync_mode);
 	const VkExtent2D extent = {(uint32_t)width, (uint32_t)height};
+
+	if (verbosity >= 2)
+		msg_write(format("chosen: %16s  --  %s", format_to_string(surface_format.format), colorspace_to_string(surface_format.colorSpace)));
 
 	image_count = swap_chain_support.capabilities.minImageCount + 1;
 	if (swap_chain_support.capabilities.maxImageCount > 0 and image_count > swap_chain_support.capabilities.maxImageCount)
@@ -214,18 +286,18 @@ void SwapChain::rebuild(int w, int h, bool gamma_correction, SyncMode sync_mode)
 }
 
 
-xfer<SwapChain> SwapChain::create(Device *device, int width, int height, bool gamma_correction, SyncMode sync_mode, SwapChain* swap_chain) {
+xfer<SwapChain> SwapChain::create(Device *device, int width, int height, OutputFlags flags, SyncMode sync_mode, SwapChain* swap_chain) {
 	if (!swap_chain)
 		swap_chain = new SwapChain(device);
-	swap_chain->rebuild(width, height, gamma_correction, sync_mode);
+	swap_chain->rebuild(width, height, flags, sync_mode);
 	return swap_chain;
 }
 
 #ifdef HAS_LIB_GLFW
-xfer<SwapChain> SwapChain::create_for_glfw(Device *device, GLFWwindow* window, bool gamma_correction, SyncMode sync_mode, SwapChain* swap_chain) {
+xfer<SwapChain> SwapChain::create_for_glfw(Device *device, GLFWwindow* window, OutputFlags flags, SyncMode sync_mode, SwapChain* swap_chain) {
 	const SwapChainSupportDetails swap_chain_support = query_swap_chain_support(device->physical_device, device->surface);
 	auto extent = choose_swap_extent(swap_chain_support.capabilities, window);
-	return create(device, (int)extent.width, (int)extent.height, gamma_correction, sync_mode, swap_chain);
+	return create(device, (int)extent.width, (int)extent.height, flags, sync_mode, swap_chain);
 }
 #endif
 
@@ -308,6 +380,11 @@ bool SwapChain::acquire_image(int *image_index, Semaphore *signal_sem) {
 	return true;
 }
 
+ColorSpace SwapChain::expected_input_color_space() const {
+	if (image_format == VK_FORMAT_B8G8R8A8_UNORM or image_format == VK_FORMAT_R8G8B8A8_UNORM)
+		return ColorSpace::SRGB;
+	return ColorSpace::Linear;
+}
 } /* namespace vulkan */
 
 #endif

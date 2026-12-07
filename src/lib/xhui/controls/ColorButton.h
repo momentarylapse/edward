@@ -16,7 +16,7 @@ public:
 
 	void on_click() override;
 
-	color _color;
+	color _color; // internal (color_space_input)
 	void set_color(const color& c) override;
 	color get_color() override;
 

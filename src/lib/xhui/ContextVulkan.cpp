@@ -74,14 +74,17 @@ void Context::end_draw(Painter *p) {
 
 
 void Context::_create_swap_chain_and_stuff() {
-	bool gamma_correction = (color_space_shaders == ColorSpace::Linear) and (color_space_display == ColorSpace::SRGB);
+	auto flags = vulkan::OutputFlags::INPUT_SRGB;
+	if (color_space_shaders == ColorSpace::Linear)
+		flags = vulkan::OutputFlags::INPUT_LINEAR;
 	if (swap_chain) {
 		int w, h;
 		glfwGetFramebufferSize(window->window, &w, &h);
-		swap_chain->rebuild(w, h, gamma_correction, vulkan::SyncMode::SYNCED);
+		swap_chain->rebuild(w, h, flags, vulkan::SyncMode::SYNCED);
 	} else {
-		swap_chain = vulkan::SwapChain::create_for_glfw(device, window->window, gamma_correction, vulkan::SyncMode::SYNCED, swap_chain);
+		swap_chain = vulkan::SwapChain::create_for_glfw(device, window->window, flags, vulkan::SyncMode::SYNCED, swap_chain);
 	}
+	context->color_space_output = swap_chain->expected_input_color_space();
 	auto swap_images = swap_chain->create_textures();
 	for (auto t: swap_images)
 		wait_for_frame_fences.add(new vulkan::Fence(device));

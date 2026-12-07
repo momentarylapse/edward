@@ -383,6 +383,7 @@ public:
 			});
 			Grid::add_child(alpha_selector, 0, 1);
 		} else {
+			hsb_selector->set_option(key, value);
 			Grid::set_option(key, value);
 		}
 	}
@@ -412,6 +413,8 @@ ColorSelectionDialog::ColorSelectionDialog(Panel* parent, const string& title, c
 	selector = new ColorHSBSelector("selector");
 	if (sa_contains(params, "alpha"))
 		selector->set_option("alpha", "");
+	if (sa_contains(params, "linear"))
+		selector->set_option("linear", ""); // TODO :(
 	selector->set_color(col);
 
 	auto g1 = new Grid("grid1");

@@ -29,10 +29,17 @@ enum class SyncMode {
 	SYNCED
 };
 
+enum class OutputFlags {
+	NONE = 0,
+	INPUT_LINEAR = 0,
+	INPUT_SRGB = 1,
+	HDR = 2
+};
+
 #ifdef USING_VULKAN
 class SurfaceRendererVulkan : public TargetRenderer {
 public:
-	SurfaceRendererVulkan(Context* ctx, const string& name, bool gamma_correction, SyncMode sync_mode);
+	SurfaceRendererVulkan(Context* ctx, const string& name, OutputFlags, SyncMode sync_mode);
 	~SurfaceRendererVulkan() override;
 
 
@@ -54,7 +61,7 @@ public:
 	Array<ygfx::CommandBuffer*> command_buffers;
 
 	Device *device;
-	bool gamma_correction;
+	OutputFlags flags;
 	SyncMode sync_mode;
 	SwapChain *swap_chain = nullptr;
 	Array<ygfx::Texture*> swap_images;
@@ -73,7 +80,7 @@ public:
 #ifdef USING_VULKAN
 class WindowRenderer : public SurfaceRendererVulkan {
 public:
-	WindowRenderer(Context* ctx, GLFWwindow* win, bool gamma_correction, SyncMode sync_mode);
+	WindowRenderer(Context* ctx, GLFWwindow* win, OutputFlags flags, SyncMode sync_mode);
 
 	void create_swap_chain() override;
 
@@ -82,7 +89,7 @@ public:
 #else
 class WindowRenderer : public TargetRenderer {
 public:
-	explicit WindowRenderer(Context* ctx, GLFWwindow* win, bool gamma_correction, SyncMode sync_mode);
+	explicit WindowRenderer(Context* ctx, GLFWwindow* win, OutputFlags flags, SyncMode sync_mode);
 
 
 	bool start_frame();
@@ -94,7 +101,7 @@ public:
 	RenderParams create_params(float aspect_ratio);
 
 	GLFWwindow* window;
-	bool gamma_correction;
+	OutputFlags flags;
 	SyncMode sync_mode;
 
 	ygfx::DepthBuffer* _depth_buffer;
@@ -106,13 +113,13 @@ public:
 #ifdef USING_VULKAN
 class HeadlessSurfaceRendererVulkan : public SurfaceRendererVulkan {
 public:
-	HeadlessSurfaceRendererVulkan(Context* ctx, int width, int height, bool gamma_correction);
+	HeadlessSurfaceRendererVulkan(Context* ctx, int width, int height, OutputFlags flags);
 
 	void create_swap_chain() override;
 
 	int width, height;
 
-	static xfer<HeadlessSurfaceRendererVulkan> create(Context* ctx, int width, int height, bool gamma_correction);
+	static xfer<HeadlessSurfaceRendererVulkan> create(Context* ctx, int width, int height, OutputFlags flags);
 };
 #endif
 

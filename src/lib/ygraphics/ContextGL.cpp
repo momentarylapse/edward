@@ -53,6 +53,7 @@ void DrawingHelperData::_create_basic_internal() {
 
 Context::Context(nix::Context* _ctx) {
 	ctx = _ctx;
+	color_space_output = ColorSpace::Linear;
 	color_space_shaders = ColorSpace::Linear;
 	color_space_input = ColorSpace::SRGB;
 	shader_manager = new ShaderManager(this, {});

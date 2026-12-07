@@ -83,10 +83,9 @@ public:
 
 	void make_current();
 
-	ColorSpace color_space_shaders;
-	ColorSpace color_space_input; // how to interpret parameters?
-
-	color color_input_to_shaders(const color& c) const;
+	ColorSpace color_space_shaders; // shader input/computations
+	ColorSpace color_space_output; // framebuffer input = shader output (defined by backend)
+	ColorSpace color_space_input; // how to interpret parameters to Painter?
 
 	DrawingHelperData* _create_auxiliary_stuff();
 

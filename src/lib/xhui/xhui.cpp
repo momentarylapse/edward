@@ -23,9 +23,8 @@
 namespace xhui {
 	extern shared_array<Window> _windows_;
 
-	ColorSpace color_space_display = ColorSpace::SRGB;
 	ColorSpace color_space_shaders = ColorSpace::SRGB;
-	ColorSpace color_space_input = ColorSpace::SRGB;
+	const ColorSpace color_space_input = ColorSpace::SRGB;
 	string separator = "\\";
 
 	KeyboardLayout keyboard_layout = KeyboardLayout::QWERTY;
@@ -397,7 +396,7 @@ static string directory_icon;
 
 string create_rounded_icon(int N, const color& c) {
 	const float r = 1.0f;
-	const float R0 = (float)N / (float)sqrtf(2.0) - r;
+	const float R0 = (float)N / sqrtf(2.0f) - r;
 	::Image im(N, N, c);
 	for (int i = 0; i < N; i++)
 		for (int j = 0; j < N; j++) {

@@ -20,9 +20,8 @@ void init(const Array<string> &arg, const string& app_name);
 void run(); // wait_till_all_windows_closed
 void do_single_main_loop();
 
-	extern ColorSpace color_space_display;
-	extern ColorSpace color_space_shaders;
-	extern ColorSpace color_space_input;
+	extern ColorSpace color_space_shaders; // can be chosen
+	extern const ColorSpace color_space_input; // always sRGB!
 
 
 enum class Flags {
