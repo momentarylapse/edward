@@ -3,9 +3,6 @@
 //
 
 #include "FileWatcher.h"
-
-#if __has_include("../os/path.h")
-
 #if defined(OS_LINUX)
 #include <cstdio>
 #include <unistd.h>
@@ -14,7 +11,14 @@
 #include <linux/limits.h>
 #endif
 
+
 namespace obs {
+
+#ifndef FILEWATCHER_HAS_PATH
+Path operator|(const Path& a, const Path& b) {
+	return a + "/" + b;
+}
+#endif
 
 
 FileWatcher::FileWatcher() {
@@ -125,4 +129,3 @@ void FileWatcher::iterate() {
 }
 } // obs
 
-#endif

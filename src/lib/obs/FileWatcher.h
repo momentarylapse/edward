@@ -4,11 +4,19 @@
 
 #pragma once
 
-#if __has_include("../os/path.h")
 #include "Observable.h"
-#include "../os/path.h"
+#if __has_include(<lib/os/path.h>)
+// for using in the kaba "obs" package with minimal dependencies
+#define FILEWATCHER_HAS_PATH
+#include <lib/os/path.h>
+#endif
+
 
 namespace obs {
+
+#ifndef FILEWATCHER_HAS_PATH
+	using Path = string;
+#endif
 
 	class FileWatcher : public Node<VirtualBase> {
 	public:
@@ -38,4 +46,3 @@ namespace obs {
 	};
 } // obs
 
-#endif
