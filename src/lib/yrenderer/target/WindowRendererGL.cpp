@@ -73,7 +73,8 @@ void WindowRenderer::draw(const RenderParams& params) {
 		c->prepare(sub_params);
 
 	bool prev_srgb = nix::get_srgb();
-	nix::set_srgb((int)flags & (int)OutputFlags::SRGB);
+	bool gamma_correction = ((int)flags & (int)OutputFlags::INPUT_SRGB) == 0;
+	nix::set_srgb(gamma_correction);
 	nix::bind_frame_buffer(_frame_buffer);
 
 	for (auto c: children)

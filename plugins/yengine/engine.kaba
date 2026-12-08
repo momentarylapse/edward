@@ -38,7 +38,7 @@ func extern screenshot(out im: Image)
 var extern tex_white: shared![Texture] # TODO use engine.context.tex_white?
 
 func extern load_shader(filename: os.Path) -> shared![Shader]
-func extern create_shader(source: string) -> xfer[Shader]
+func extern create_shader(source: string) -> shared![Shader]
 func extern load_texture(filename: os.Path) -> shared![Texture]
 
 

@@ -22,7 +22,7 @@ void Painter::draw_ximage(const rect &r, const XImage *image) {
 }
 
 void Painter::prepare_2d_drawing() {
-	bool gamma_correction = (color_space_display == ColorSpace::SRGB) and (color_space_shaders == ColorSpace::Linear);
+	bool gamma_correction = /*(color_space_output == ColorSpace::SRGB) and*/ (color_space_shaders == ColorSpace::Linear);
 	nix::set_srgb(gamma_correction);
 
 	nix::bind_frame_buffer(context->context->ctx->default_framebuffer);

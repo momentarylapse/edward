@@ -36,7 +36,7 @@ Painter* Context::prepare_draw() {
 }
 
 void Context::begin_draw(Painter *p) {
-	bool gamma_correction = (color_space_display == ColorSpace::SRGB) and (color_space_shaders == ColorSpace::Linear);
+	bool gamma_correction = /*(color_space_output == ColorSpace::SRGB) and*/ (color_space_shaders == ColorSpace::Linear);
 	nix::set_srgb(gamma_correction);
 
 	// in case the event_id::JustBeforeDraw triggers off-screen rendering...
