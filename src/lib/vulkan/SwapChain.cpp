@@ -13,6 +13,7 @@
 #include "helper.h"
 #include "common.h"
 #include "../os/msg.h"
+#include <limits>
 #include <cmath>
 
 namespace vulkan {
