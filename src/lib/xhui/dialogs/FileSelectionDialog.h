@@ -23,11 +23,13 @@ public:
 	base::promise<Path> promise;
 
 	bool saving;
+	bool directory_mode;
 	Path selected_path() const;
 
 	static base::future<Path> ask(Panel* parent, const string& title, const Path& dir, const Array<string>& params);
 	static base::future<Path> ask_open(Panel* parent, const string& title, const Path& dir, const Array<string>& params);
 	static base::future<Path> ask_save(Panel* parent, const string& title, const Path& dir, const Array<string>& params);
+	static base::future<Path> ask_directory(Panel* parent, const string& title, const Path& dir, const Array<string>& params);
 };
 
 } // xhui

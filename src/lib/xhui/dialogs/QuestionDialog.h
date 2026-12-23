@@ -26,4 +26,15 @@ public:
 	static base::future<Answer> ask(Panel* parent, const string& title, const string& question, bool allow_cancel = true);
 };
 
+
+class StringDialog: public Dialog {
+public:
+	StringDialog(Panel* parent, const string& question);
+
+	base::optional<string> answer;
+	base::promise<string> promise;
+
+	static base::future<string> ask(Panel* parent, const string& question);
+};
+
 } // xhui

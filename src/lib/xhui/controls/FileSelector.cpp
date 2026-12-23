@@ -50,6 +50,9 @@ public:
 	}
 	void set_filter(const string& _filter) {
 		filter = _filter.explode(";");
+		directory_mode = false;
+		if (_filter == ":directory:")
+			directory_mode = true;
 		update_files();
 	}
 	void update_files() {
@@ -61,7 +64,7 @@ public:
 					return true;
 			return filter.num == 0;
 		};
-		const auto list = os::fs::search(current_dir, "*", "df");
+		const auto list = os::fs::search(current_dir, "*", directory_mode ? "d" : "df");
 		for (const auto& e: list)
 			if (str(e).head(1) != ".") {
 				if (os::fs::is_directory(current_dir | e))
@@ -116,6 +119,7 @@ public:
 	Path current_dir;
 	Array<Item> items;
 	Array<string> filter;
+	bool directory_mode = false;
 	string drag_source_id;
 };
 
@@ -225,6 +229,10 @@ void FileSelector::link_events() {
 	owner->event_x(list->id, event_id::DragStart, [this] {
 		owner->get_window()->start_drag(get_selected_filename().basename(), "filename:" + str(get_selected_filename()));
 	});
+}
+
+void FileSelector::update_list() {
+	list->update_files();
 }
 
 void FileSelector::set_filter(const string& filter) {

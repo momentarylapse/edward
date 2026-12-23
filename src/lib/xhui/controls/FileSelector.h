@@ -25,6 +25,7 @@ public:
 
 	string get_string() override;
 
+	void update_list();
 	void set_filter(const string& filter);
 	void set_directory(const Path& dir);
 	void update_directory_header();

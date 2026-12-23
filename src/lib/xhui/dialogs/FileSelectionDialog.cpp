@@ -3,6 +3,7 @@
 //
 
 #include "FileSelectionDialog.h"
+#include "QuestionDialog.h"
 
 #include <lib/os/file.h>
 #include <lib/os/filesystem.h>
@@ -26,6 +27,7 @@ namespace xhui {
 FileSelectionDialog::FileSelectionDialog(Panel* parent, const string& title, const Path& dir, const Array<string>& params) : Dialog(title, 800, 600, parent, DialogFlags::CloseByEscape | DialogFlags::CloseByClickOutside) {
 
 	saving = sa_contains(params, "save");
+	directory_mode = sa_contains(params, "filter=:directory:");
 
 	if (saving) {
 		from_source(R"foodelim(
@@ -36,6 +38,7 @@ Dialog xxx ''
 		Edit filename ''
 		---|
 		Grid ? ''
+			Button create-directory '+' tooltip='Create directory'
 			Label ? '' expandx
 			Button cancel 'Cancel' width=70
 			Button ok 'Save' width=70 disabled default
@@ -47,10 +50,13 @@ Dialog xxx ''
 		FileSelector files ''
 		---|
 		Grid ? ''
+			Button create-directory '+' tooltip='Create directory'
 			Label ? '' expandx
 			Button cancel 'Cancel' width=70
 			Button ok 'Open' width=70 disabled default
 )foodelim");
+		if (directory_mode)
+			enable("ok", true);
 	}
 	set_title(title);
 
@@ -69,14 +75,26 @@ Dialog xxx ''
 		request_destroy();
 	});
 	event("filename", [this] {
-		enable("ok", get_string("filename").num > 0);
+		if (!directory_mode)
+			enable("ok", get_string("filename").num > 0);
+	});
+	event("create-directory", [this] {
+		StringDialog::ask(this, "New directory name").then([this] (const string& name) {
+			if (os::fs::exists(selector->current_directory() | name)) {
+				// TODO show error message
+			} else {
+				os::fs::create_directory(selector->current_directory() | name);
+				selector->update_list();
+			}
+		});
 	});
 	event_x(selector->id, event_id::Select, [this] {
 		const auto filename = selector->get_selected_filename();
 		if (!filename.is_empty())
 			if (!os::fs::is_directory(filename))
 				set_string("filename", filename.basename());
-		enable("ok", !filename.is_empty());
+		if (!directory_mode)
+			enable("ok", !filename.is_empty());
 	});
 	event_x(selector->id, event_id::Activate, [this] {
 		answer = selector->get_selected_filename();
@@ -85,6 +103,8 @@ Dialog xxx ''
 }
 
 Path FileSelectionDialog::selected_path() const {
+	if (directory_mode)
+		return selector->current_directory();
 	if (saving)
 		// TODO add filter extension
 		return selector->current_directory() | get_string("filename");
@@ -112,6 +132,12 @@ base::future<Path> FileSelectionDialog::ask_open(Panel* parent, const string& ti
 base::future<Path> FileSelectionDialog::ask_save(Panel* parent, const string& title, const Path& dir, const Array<string>& _params) {
 	auto params = _params;
 	params.add("save");
+	return ask(parent, title, dir, params);
+}
+
+base::future<Path> FileSelectionDialog::ask_directory(Panel* parent, const string& title, const Path& dir, const Array<string>& _params) {
+	auto params = _params;
+	params.add("filter=:directory:");
 	return ask(parent, title, dir, params);
 }
 
