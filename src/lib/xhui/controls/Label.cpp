@@ -35,9 +35,10 @@ vec2 Label::get_content_min_size() const {
 		if (text_w < 0) {
 			if (auto win = get_window())
 				ui_scale = win->ui_scale;
-			if (markup and false) {
-				//auto l = TextLayout::from_format_string(title, );
-
+			if (markup) {
+				auto l = TextLayout::from_format_string(title, font_size, {ui_scale, ui_scale});
+				text_w = l.box.width();
+				text_h = l.box.height();
 			} else {
 				auto face = global_font_manager->pick(monospace ? "monospace" : Theme::_default.font_name, bold, italic);
 				auto dim = global_text_cache->get_dimensions(title, face, font_size, ui_scale);
@@ -65,8 +66,7 @@ void Label::_draw(Painter *p) {
 			p->set_color(White.with_alpha(0.35f));
 		p->draw_ximage({area.center() - size/2, area.center() + size/2}, image);
 	} else if (markup) {
-		p->set_font(monospace ? "monospace" : Theme::_default.font_name, font_size, bold, italic);
-		auto l = TextLayout::from_format_string(p, title, font_size);
+		auto l = TextLayout::from_format_string(title, font_size, p->ui_scale);
 		text_h = l.box.height();
 		text_w = l.box.width();
 		draw_text_layout(p, area.p00() + padding.p00() - l.box.p00(), l, enabled ? Theme::_default.text_label : Theme::_default.text_disabled);

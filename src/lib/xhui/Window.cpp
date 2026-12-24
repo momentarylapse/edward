@@ -545,7 +545,7 @@ void Window::_on_draw() {
 	}
 
 	if (hover_control and tooltip != "") {
-		auto l = TextLayout::from_format_string(p, tooltip, Theme::_default.font_size);
+		auto l = TextLayout::from_format_string(tooltip, Theme::_default.font_size, p->ui_scale);
 		vec2 pos = hover_control->area.p01() + vec2(10, 20);
 		pos.x = clamp(pos.x, 5.0f, area.x2 - l.box.x2 - 5);
 		if (pos.y + l.box.y2 > area.y2)
