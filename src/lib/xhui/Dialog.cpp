@@ -158,7 +158,7 @@ void Dialog::set_title(const string& title) {
 
 rect Dialog::suggest_area(const rect& parent_area) const {
 	const vec2 m = parent_area.center();
-	const vec2 size = effective_min_size();
+	const vec2 size = vec2::min(effective_min_size(), parent_area.size() - vec2(30, 30));
 	if (flags & DialogFlags::FixedPosition)
 		return {pos, pos + size};
 	return {m - size/2, m + size/2};
