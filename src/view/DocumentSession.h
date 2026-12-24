@@ -6,7 +6,7 @@
 
 #include <lib/base/base.h>
 #include <lib/base/map.h>
-#include <lib/base/future.h>
+#include <lib/base/pointer.h>
 #include <lib/os/time.h>
 #include <lib/os/path.h>
 #include <lib/obs/Observable.h>
@@ -22,14 +22,12 @@ namespace xhui {
 }
 
 class DocumentSession : public obs::Node<VirtualBase> {
+	friend class Session;
 public:
 	explicit DocumentSession(Session* session);
 	~DocumentSession() override;
 
-	obs::source out_started{this, "started"};
-
 	Session* session;
-	base::promise<DocumentSession*> promise_started;
 
 	shared<xhui::Panel> base_panel;
 	shared<xhui::Panel> document_panel;

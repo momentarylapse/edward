@@ -37,7 +37,7 @@ Dialog template-ref-panel ''
 		auto e = data->entity(index);
 		auto tr = e->get_component<TemplateRef>();
 		if (tr->_template)
-			data->session->universal_edit(FD_TEMPLATE, data->session->resource_manager->filename(tr->_template), true);
+			data->session->universal_edit(data->session->resource_manager->filename(tr->_template), true);
 	});
 }
 

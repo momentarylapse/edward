@@ -38,6 +38,7 @@ public:
 
 
 	static Path CANONICAL_SUB_DIR[NUM_FDS]; // relative
+	static void prepare_sub_dirs();
 
 
 	void set_root_directory(const Path &directory);

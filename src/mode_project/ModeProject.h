@@ -30,8 +30,9 @@ public:
 	void basic_settings();
 	void export_game();
 
-	void create_project(const Path &dir, const string &first_world);
-	void upgrade_project(const Path &dir);
+	// TODO move somewhere else!
+	static void create_project(const Path &dir, const string &first_world);
+	static void upgrade_project(const Path &dir);
 
 	//AdministrationDialog *dialog;
 

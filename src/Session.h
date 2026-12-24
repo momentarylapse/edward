@@ -82,9 +82,9 @@ public:
 	void on_command(const string &id);
 	void on_close();
 
-	void universal_new(int type);
+	DocumentSession* universal_new(int type);
 	void universal_open(int preferred_type);
-	void universal_edit(int type, const Path &filename, bool relative_path, int offset=0);
+	DocumentSession* universal_edit(const Path &filename, bool relative_path, int offset=0);
 
 	void info(const string &message);
 	void warning(const string &message);
@@ -117,11 +117,10 @@ public:
 	owned_array<DocumentSession> documents;
 	DocumentSession* cur_doc = nullptr;
 	DocumentSession* create_doc();
-	base::future<DocumentSession*> emit_doc();
 	void set_active_doc(DocumentSession* doc);
 	void close_doc(DocumentSession* doc);
 
-	Storage *storage;
+	owned<Storage> storage;
 
 	Progress *progress;
 
@@ -138,4 +137,3 @@ public:
 	static Path guess_root_directory(const Path& filename);
 };
 
-Session* create_session(bool with_window = true);

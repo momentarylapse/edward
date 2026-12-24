@@ -19,7 +19,7 @@ class LogPanel;
 
 class EdwardWindow : public obs::Node<xhui::Window> {
 public:
-	owned<Session> session;
+	Session* session;
 	Array<string> args;
 
 	obs::sink in_redraw;
@@ -32,7 +32,7 @@ public:
 	xhui::Toolbar* tool_bar;
 	xhui::MenuBar* project_menu_bar;
 
-	explicit EdwardWindow(xfer<Session> session);
+	explicit EdwardWindow(Session* session);
 	~EdwardWindow() override;
 
 	void on_key_down(int key) override;

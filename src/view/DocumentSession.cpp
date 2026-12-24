@@ -26,10 +26,6 @@ DocumentSession::DocumentSession(Session* _session) {
 		base_panel->add_control("Grid", "", 0, 0, "base-grid");
 		base_panel->set_options("base-grid", "padding=0,spacing=0");
 	}
-
-	promise_started.get_future().then([this] (DocumentSession*) {
-		out_started();
-	});
 }
 
 DocumentSession::~DocumentSession() {
@@ -67,19 +63,21 @@ void DocumentSession::set_mode(Mode *m) {
 }
 
 void DocumentSession::set_root_mode(const string& id, const Any& params) {
-	if (auto m = session->plugin_manager->create_root_mode(id, this, params)) {
-		root_mode = m;
-		set_mode(m);
+	auto m = session->plugin_manager->create_root_mode(id, this, params);
+	if (m) {
+		root_mode = *m;
+		set_mode_now(*m);
 	} else {
-		session->error("invalid mode: " + id);
+		session->error(format("invalid mode: %s   (%s)", id, m.error().msg));
 	}
 }
 
 void DocumentSession::set_sub_mode(const string& id, const Any& params) {
-	if (auto m = session->plugin_manager->create_sub_mode(id, cur_mode, params))
-		set_mode(m);
+	auto m = session->plugin_manager->create_sub_mode(id, cur_mode, params);
+	if (m)
+		set_mode(*m);
 	else
-		session->error("invalid mode: " + id);
+		session->error(format("invalid mode: %s   (%s)", id, m.error().msg));
 }
 
 // <to> must be BELOW <from>!

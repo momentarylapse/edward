@@ -55,7 +55,7 @@ Dialog system 'System'
 			int offset = 0;
 			if (type)
 				offset = type->owner->parser->Exp.token_offset(type->token_id);
-			data->session->universal_edit(FD_SCRIPT, data->meta_data.systems[index].filename, true, offset);
+			data->session->universal_edit(data->meta_data.systems[index].filename, true, offset);
 		});
 		data->out_system_changed >> create_data_sink<int>([this] (int _index) {
 			if (_index == index and !editing)

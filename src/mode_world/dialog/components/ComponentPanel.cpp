@@ -213,7 +213,7 @@ Dialog component-panel ''
 		if (entity_index >= 0 and component_index >= 0 and user_component) {
 			auto t = data->entity(entity_index)->components[component_index]->component_type;
 			int offset = t->owner->parser->Exp.token_offset(t->token_id);
-			data->session->universal_edit(FD_SCRIPT, t->owner->module->filename, false, offset);
+			data->session->universal_edit(t->owner->module->filename, false, offset);
 		}
 	});
 }

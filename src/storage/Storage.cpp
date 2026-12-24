@@ -27,17 +27,7 @@
 
 Path Storage::CANONICAL_SUB_DIR[NUM_FDS];
 
-Storage::Storage(Session *_s) {
-	session = _s;
-//	formats.add(new FormatFontX(session));
-	formats.add(new FormatMaterial(session));
-	formats.add(new FormatModel(session));
-	formats.add(new FormatModelJson(session));
-	formats.add(new FormatModel3ds(session));
-	formats.add(new FormatModelPly(session));
-	formats.add(new FormatTerrain(session));
-	formats.add(new FormatWorld(session));
-
+void Storage::prepare_sub_dirs() {
 	CANONICAL_SUB_DIR[FD_FONT] = "Fonts";
 	CANONICAL_SUB_DIR[FD_TERRAIN] = "Maps";
 	CANONICAL_SUB_DIR[FD_WORLD] = "Maps";
@@ -48,6 +38,18 @@ Storage::Storage(Session *_s) {
 	CANONICAL_SUB_DIR[FD_TEXTURE] = "Textures";
 	CANONICAL_SUB_DIR[FD_SCRIPT] = "Scripts";
 	CANONICAL_SUB_DIR[FD_TEMPLATE] = "Objects";
+}
+
+Storage::Storage(Session *_s) {
+	session = _s;
+//	formats.add(new FormatFontX(session));
+	formats.add(new FormatMaterial(session));
+	formats.add(new FormatModel(session));
+	formats.add(new FormatModelJson(session));
+	formats.add(new FormatModel3ds(session));
+	formats.add(new FormatModelPly(session));
+	formats.add(new FormatTerrain(session));
+	formats.add(new FormatWorld(session));
 }
 
 Storage::~Storage() {
@@ -283,10 +285,17 @@ string fd_name(int kind) {
 }
 
 int Storage::get_file_kind(const Path& filename) {
+	const string ext = filename.extension();
 	for (int k=0; k<NUM_FDS; k++)
-		for (auto &ext: fd_ext(k).explode(","))
-			if (filename.extension() == ext)
+		for (auto& e: fd_ext(k).explode(","))
+			if (ext == e)
 				return k;
+	if (ext == "kaba")
+		return FD_SCRIPT;
+	if (ext == "shader")
+		return FD_SHADERFILE;
+	if (ext == "template")
+		return FD_TEMPLATE;
 	return FD_FILE;
 }
 

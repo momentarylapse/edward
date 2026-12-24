@@ -10,7 +10,7 @@
 
 ProjectPanel::ProjectPanel(EdwardWindow *window) : obs::Node<Panel>("project-panel") {
 	editor_window = window;
-	session = editor_window->session.get();
+	session = editor_window->session;
 	from_source(R"foodelim(
 Panel project-panel 'Project' width=250
 	Grid ? '' class=card
@@ -27,7 +27,7 @@ Panel project-panel 'Project' width=250
 	});
 	event("files", [this] {
 		const auto file = get_string("files");
-		session->universal_edit(Storage::get_file_kind(file), file, false);
+		session->universal_edit( file, false);
 	});
 	session->out_document_switched >> create_sink([this] {
 		xhui::run_later(0.1f, [this] {

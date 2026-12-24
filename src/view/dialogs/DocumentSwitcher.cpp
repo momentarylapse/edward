@@ -12,7 +12,7 @@
 
 DocumentSwitcher::DocumentSwitcher(EdwardWindow* _editor_window) : Dialog("...", 400, 400, _editor_window, xhui::DialogFlags::NoHeader) {
 	editor_window = _editor_window;
-	session = editor_window->session.get();
+	session = editor_window->session;
 	// sort by last usage
 	documents = base::sorted(session->documents, [] (DocumentSession* a, DocumentSession* b) {
 		return a->_last_usage_counter > b->_last_usage_counter;

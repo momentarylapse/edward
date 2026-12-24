@@ -58,7 +58,7 @@ MaterialPassPanel::MaterialPassPanel(MaterialPanel* _parent, DataMaterial* _data
 	event("edit-shader", [this] {
 		auto a = data->material;
 		if (a.pass(index).shader_path)
-			data->session->universal_edit(FD_SHADERFILE, a.pass(index).shader_path, true);
+			data->session->universal_edit(a.pass(index).shader_path, true);
 	});
 	event("delete", [this] {
 		auto a = data->material;

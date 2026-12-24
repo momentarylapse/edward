@@ -658,7 +658,8 @@ add_executable(edward
 	src/y/Config.cpp
 	src/y/EngineData.cpp
 	src/Edward.cpp
-	src/Session.cpp)
+	src/Session.cpp
+	src/SessionManager.cpp)
 target_include_directories(edward PUBLIC ${INCLUDE_DIRECTORIES})
 target_link_directories(edward PUBLIC ${LINK_DIRECTORIES})
 target_compile_options(edward PUBLIC ${COMPILE_OPTIONS})

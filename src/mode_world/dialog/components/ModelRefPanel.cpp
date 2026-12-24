@@ -42,7 +42,7 @@ Dialog model-panel ''
 		auto e = data->entity(index);
 		auto mr = e->get_component<ModelRef>();
 		if (mr->model)
-			data->session->universal_edit(FD_MODEL, data->session->resource_manager->filename(mr->model), true);
+			data->session->universal_edit(data->session->resource_manager->filename(mr->model), true);
 	});
 
 	material_selector->out_selected >> create_data_sink<yrenderer::Material*>([this, mr] (yrenderer::Material* m) {

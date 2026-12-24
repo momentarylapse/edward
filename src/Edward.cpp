@@ -1,9 +1,11 @@
 
 
 #include <Session.h>
+#include <SessionManager.h>
 #include <helper/ResourceManager.h>
 #include <view/EdwardWindow.h>
 #include <view/DocumentSession.h>
+#include <view/dialogs/WelcomeDialog.h>
 #include <stuff/PluginManager.h>
 #include <storage/Storage.h>
 #include <storage/format/Format.h>
@@ -11,6 +13,7 @@
 #include <lib/os/CommandLineParser.h>
 #include <lib/os/msg.h>
 #include <lib/os/app.h>
+#include <lib/os/filesystem.h>
 #include <lib/kaba/lib/lib.h>
 #include <lib/xhui/Application.h>
 #include <lib/ygraphics/ShaderManager.h>
@@ -36,14 +39,12 @@ namespace hui {
 	}
 }
 
-bool any_session_running();
-
 extern bool DataModelAllowUpdating;
 
 void update_file(const Path &filename, bool allow_write) {
 
-	auto session = create_session(false);
-	auto storage = session->storage;
+	auto session = SessionManager::create_empty_session();
+	auto storage = session->storage.get();
 	auto doc = session->create_doc();
 
 
@@ -104,10 +105,10 @@ void update_file(const Path &filename, bool allow_write) {
 
 // only temporarily needed...
 void templatify(const Path &filename) {
-	auto session = create_session(false);
-	auto storage = session->storage;
+	auto session = SessionManager::create_empty_session();
+	auto storage = session->storage.get();
 	auto doc = session->create_doc();
-	session->load_project(session->guess_root_directory(filename), false);
+	session->load_project(Session::guess_root_directory(filename), false);
 
 
 	auto _filename = filename.absolute().canonical();
@@ -197,6 +198,9 @@ int main(const Array<string>& args) {
 	profiler::init();
 	kaba::init();
 	kaba::config.show_filenames = true;
+	SessionManager::init();
+	Storage::prepare_sub_dirs();
+	bool force_run = false;
 
 	world = new World;
 
@@ -204,8 +208,9 @@ int main(const Array<string>& args) {
 	CommandLineParser p;
 	p.info(AppName, "");
 	p.cmd("execute", "FILENAME", "(NOT WORKING) execute a script", [] (const Array<string>& args) {
-		auto session = create_session();
-		session->plugin_manager->execute(Path(args[0]).absolute());
+		SessionManager::start_session(args[0], SessionFlags::NO_PROJECT).then([filename=args[0]] (Session* s) {
+			s->plugin_manager->execute(Path(filename).absolute());
+		});
 	});
 	p.cmd("-h/--help", "", "show this help page", [&p] (const Array<string> &arg) {
 		p.show();
@@ -220,29 +225,25 @@ int main(const Array<string>& args) {
 		templatify(arg[0]);
 	});
 	p.cmd("new material", "", "open editor in material mode", [] (const Array<string> &arg) {
-		auto session = create_session();
-		session->universal_new(FD_MATERIAL);
+		SessionManager::start_session(Path::EMPTY, SessionFlags::NO_PROJECT).then([] (Session* s) {
+			s->universal_new(FD_MATERIAL);
+		});
 	});
-	p.cmd("new font", "", "open editor in font mode", [] (const Array<string> &arg) {
-		auto session = create_session();
-		session->universal_new(FD_FONT);
+	p.cmd("new model", "", "open editor in model mode", [] (const Array<string> &arg) {
+		SessionManager::start_session(Path::EMPTY, SessionFlags::NO_PROJECT).then([] (Session* s) {
+			s->universal_new(FD_MODEL);
+		});
 	});
-	p.cmd("new world", "", "open editor in world mode", [] (const Array<string> &arg) {
-		auto session = create_session();
+/*	p.cmd("new world", "", "open editor in world mode", [] (const Array<string> &arg) {
+		SessionManager::start_session(Path::EMPTY, SessionFlags::NO_PROJECT);
 		session->universal_new(FD_WORLD);
-	});
+	});*/
 	p.cmd("project create", "DIR FIRST_WORLD", "create a new project", [] (const Array<string> &arg) {
-		auto session = create_session(false);
-		DocumentSession doc(session);
-		ModeProject mode_project(&doc);
-		mode_project.create_project(arg[0], arg[1]);
+		ModeProject::create_project(arg[0], arg[1]);
 	});
 	p.cmd("project upgrade", "DIR", "upgrade scripts of a project", [] (const Array<string> &arg) {
-		auto session = create_session(false);
-		DocumentSession doc(session);
-		ModeProject mode_project(&doc);
 		for (const auto& a: arg)
-			mode_project.upgrade_project(a);
+			ModeProject::upgrade_project(a);
 	});
 	p.cmd("xxx", "", "", [] (const Array<string> &arg) {
 		/*Session session;
@@ -252,29 +253,30 @@ int main(const Array<string>& args) {
 	p.cmd("@hidden test", "", "", [] (const Array<string> &arg) {
 		unittest::run_all("*");
 	});
-	p.cmd("", "[FILENAME]", "open editor and load a file", [] (const Array<string> &arg) {
+	p.cmd("", "[FILENAME]", "open editor and load a file", [&force_run] (const Array<string> &arg) {
 		msg_write(AppName + " " + AppVersion);
 		msg_write("");
 
-		auto session = create_session();
-
 		if (arg.num > 0) {
-			int type = session->storage->guess_type(arg[0]);
+			SessionManager::start_session(arg[0]).then([arg] (Session* s) {
+				if (os::fs::is_directory(arg[0])) {
+					if (s->documents.num == 0)
+						s->universal_new(FD_MODEL);
 
-			if (type >= 0) {
-				session->universal_edit(type, arg[0], false);
-			} else {
-				session->error("Unknown file extension: " + arg[0]);
-				//app->end();
-			}
+				} else {
+					s->universal_edit(arg[0], false);
+				}
+			});
 		} else {
-			session->universal_new(FD_MODEL);
+			auto win = new WelcomeDialog();
+			xhui::fly(win);
+			force_run = true;
 		}
 	});
 	p.parse(args);
 
 	try {
-		if (any_session_running())
+		if (SessionManager::any_session_running() or force_run)
 			xhui::run();
 	} catch (Exception& e) {
 		msg_error(e.message());

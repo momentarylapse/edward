@@ -8,8 +8,10 @@
 #pragma once
 
 #include <lib/base/base.h>
+#include <lib/base/error.h>
 #include <lib/os/path.h>
 #include <lib/plugin/Instance.h>
+
 
 namespace kaba {
 	class IExporter;
@@ -56,9 +58,9 @@ public:
 
 	void execute(const Path &filename);
 
-	const kaba::Class* find_class(const Path& filename, const string& parent);
-	Mode* create_root_mode(const string& id, DocumentSession* doc, const Any& params);
-	SubMode* create_sub_mode(const string& id, Mode* parent, const Any& params);
+	base::result<const kaba::Class*> find_class(const Path& filename, const string& parent);
+	base::result<Mode*> create_root_mode(const string& id, DocumentSession* doc, const Any& params);
+	base::result<SubMode*> create_sub_mode(const string& id, Mode* parent, const Any& params);
 	void* create_instance(const Path& filename, const string& parent);
 	Array<const kaba::Class*> enumerate_classes(const string& full_base_class);
 	//Array<plugin::InstanceData> enumerate_classes(const string& full_base_class);

@@ -43,7 +43,7 @@ Dialog material-selector ''
 	});
 	event("edit", [this] {
 		if (session->resource_manager->is_from_file(material))
-			session->universal_edit(FD_MATERIAL, session->resource_manager->filename(material).with(".material"), true);
+			session->universal_edit(session->resource_manager->filename(material).with(".material"), true);
 		else
 			session->error("Can not fully edit internal materials");
 	});

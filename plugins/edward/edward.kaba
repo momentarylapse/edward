@@ -155,9 +155,9 @@ class extern Session
 
 	func extern mut load_project(dir: os.Path)
 	func extern static guess_root_directory(filename: os.Path) -> os.Path
-	func extern mut universal_new(type: DataType)
+	func extern mut universal_new(type: DataType) -> DocumentSession*
 	func extern mut universal_open(type: DataType)
-	func extern mut universal_edit(type: DataType, filename: os.Path, relative: bool, offset=0)
+	func extern mut universal_edit(filename: os.Path, relative: bool, offset=0) -> DocumentSession*
 
 	func extern info(message: string)
 	func extern warning(message: string)

@@ -135,15 +135,15 @@ void PluginManager::find_plugins() {
 	}
 }
 
-const kaba::Class* PluginManager::find_class(const Path &filename, const string &parent) {
+base::result<const kaba::Class*> PluginManager::find_class(const Path &filename, const string &parent) {
 	//kaba::config.directory = "";
-	if (auto m = session->kaba_ctx->load_module(filename, kaba::CompilerFlags::None))
-		for (auto c: (*m)->classes())
-			if (c->is_derived_from_s(parent))
-				return c;
+	RESULT_PROPAGATE_ERROR(m, session->kaba_ctx->load_module(filename, kaba::CompilerFlags::None), X);
 
-	//throw Exception(format("no class derived from '%s' defined", parent));
-	return nullptr;
+	for (auto c: m->classes())
+		if (c->is_derived_from_s(parent))
+			return c;
+
+	return base::Error(format("no class derived from '%s' defined", parent));
 }
 
 void object_set_params(void* o, const kaba::Class* type, const Any& params) {
@@ -155,42 +155,40 @@ void object_set_params(void* o, const kaba::Class* type, const Any& params) {
 		}
 }
 
-SubMode* PluginManager::create_sub_mode(const string& id, Mode* parent, const Any& params) {
-	if (auto c = session->plugin_manager->find_class(directory | "mode" | id + ".kaba", "edward.SubMode")) {
-		for (auto ff: c->get_constructors())
-			if (ff->num_params == 2) {
-				auto m = (SubMode*)malloc(c->size);
-				typedef void con_func(void *, void*);
-				if (const auto f = reinterpret_cast<con_func*>(ff->address)) {
-					f(m, parent);
-					object_set_params(m, c, params);
-					return m;
-				}
+base::result<SubMode*> PluginManager::create_sub_mode(const string& id, Mode* parent, const Any& params) {
+	RESULT_PROPAGATE_ERROR(c, find_class(directory | "mode" | id + ".kaba", "edward.SubMode"), X);
+	for (auto ff: c->get_constructors())
+		if (ff->num_params == 2) {
+			auto m = (SubMode*)malloc(c->size);
+			typedef void con_func(void *, void*);
+			if (const auto f = reinterpret_cast<con_func*>(ff->address)) {
+				f(m, parent);
+				object_set_params(m, c, params);
+				return m;
 			}
-	}
-	return nullptr;
+		}
+	return base::Error(format("class %s does not have a valid constructor", c->long_name()));
 }
 
-Mode* PluginManager::create_root_mode(const string& id, DocumentSession* doc, const Any& params) {
-	if (auto c = session->plugin_manager->find_class(directory | "mode" | id + ".kaba", "edward.Mode")) {
-		for (auto ff: c->get_constructors())
-			if (ff->num_params == 2) {
-				auto m = (Mode*)malloc(c->size);
-				typedef void con_func(void *, void*);
-				if (const auto f = reinterpret_cast<con_func*>(ff->address)) {
-					f(m, doc);
-					object_set_params(m, c, params);
-					return m;
-				}
+base::result<Mode*> PluginManager::create_root_mode(const string& id, DocumentSession* doc, const Any& params) {
+	RESULT_PROPAGATE_ERROR(c, find_class(directory | "mode" | id + ".kaba", "edward.Mode"), X);
+	for (auto ff: c->get_constructors())
+		if (ff->num_params == 2) {
+			auto m = (Mode*)malloc(c->size);
+			typedef void con_func(void *, void*);
+			if (const auto f = reinterpret_cast<con_func*>(ff->address)) {
+				f(m, doc);
+				object_set_params(m, c, params);
+				return m;
 			}
-	}
-	return nullptr;
+		}
+	return base::Error(format("class %s does not have a valid constructor", c->long_name()));
 }
 
 void *PluginManager::create_instance(const Path &filename, const string &parent) {
 	//kaba::config.directory = "";
 	if (auto c = find_class(filename, parent))
-		return c->create_instance();
+		return (*c)->create_instance();
 
 	throw Exception(format("no class derived from '%s' defined", parent));
 	return nullptr;

@@ -68,7 +68,7 @@ public:
 
 	LogPanel(EdwardWindow* window) : obs::Node<Panel>("log-panel") {
 		//editor_window = window;
-		session = window->session.get();
+		session = window->session;
 		from_source(R"foodelim(
 Panel log-panel 'Log'
 	ListView list 'icon\\message\\file' nobar height=120 margintop=8
@@ -106,7 +106,7 @@ Panel log-panel 'Log'
 			if (n >= 0 and n < errors.num) {
 				const auto& e = errors[n];
 				const auto& l = e.locations.back();
-				session->universal_edit(FD_SCRIPT, l.filename, false, l.offset);
+				session->universal_edit(l.filename, false, l.offset);
 			}
 		});
 		set_visible(id, false);
@@ -144,9 +144,7 @@ EdwardWindow::EdwardWindow(xfer<Session> _session) : obs::Node<xhui::Window>(App
 	from_source(R"foodelim(
 Window x '' padding=0
 	Grid grid '' spacing=0
-		Grid ? '' spacing=0
-			MenuBar menu '' main expandx
-			MenuBar project-menu '' main
+		MenuBar menu '' main expandx
 		---|
 		Toolbar toolbar '' main expandx
 		---|
@@ -214,7 +212,7 @@ Window x '' padding=0
 		session->ctx->shader_manager->default_shader = "default.shader";
 		session->drawing_helper = new DrawingHelper(session->ctx, pp->context);
 		session->line_helper = new yrenderer::LineHelper;
-		session->material_preview_manager = new MaterialPreviewManager(session.get());
+		session->material_preview_manager = new MaterialPreviewManager(session);
 		try {
 			REQUIRED(session->ctx->load_shader_module("module-basic-data.shader"));
 			REQUIRED(session->ctx->load_shader_module("module-basic-interface.shader"));
@@ -236,7 +234,7 @@ Window x '' padding=0
 		engine.resource_manager = session->resource_manager;
 
 		xhui::run_later(0.01f, [this] {
-			session->promise_started(session.get());
+			session->promise_started(session);
 		});
 	});
 	event_xp(id, xhui::event_id::JustBeforeDraw, [this] (Painter* p) {
@@ -340,23 +338,6 @@ Window x '' padding=0
 	event_x(id, xhui::event_id::Close, quit);
 	event("exit", quit);
 
-	auto update_project_menu = [this] {
-		auto sub = new xhui::Menu;
-		if (session->project_dir)
-			sub->add_item("project-dir", nice_path(session->project_dir));
-		sub->enable("project-dir", false);
-		sub->add_item("project-settings", "Project settings..");
-		sub->add_item("import-project", "Import project..");
-		sub->add_item("create-project", "New project..");
-		auto mm = new xhui::Menu;
-		if (session->project_dir)
-			mm->add_item_menu("project", "[" + session->project_dir.basename() + "]", sub);
-		else
-			mm->add_item_menu("project", "Project", sub);
-		project_menu_bar->set_menu(mm);
-	};
-	update_project_menu();
-	session->out_project_loaded >> create_sink(update_project_menu);
 	session->out_document_switched >> create_sink([this] {
 		update_menu();
 	});

@@ -28,40 +28,9 @@
 #include <y/EngineData.h>
 #include <y/helper/ResourceManager.h>
 #include <lib/ygraphics/graphics-impl.h>
-#include <lib/kaba/kaba.h>
 #include <lib/os/filesystem.h>
 #include <lib/coding/File.h>
 
-static Array<Session*> all_sessions;
-bool any_session_running() {
-	return all_sessions.num > 0;
-}
-
-Session* create_session(bool with_window) {
-	auto s = new Session;
-	s->kaba_ctx = kaba::Context::create();
-	s->storage = new Storage(s);
-	s->storage->set_root_directory(xhui::config.get_str("RootDir", ""));
-	if (os::app::installed)
-		s->plugin_manager = new edward::PluginManager(s, os::app::directory_static | "plugins");
-	else
-		s->plugin_manager = new edward::PluginManager(s, os::app::directory_static | ".." | "plugins");
-	//s->load_project(xhui::config.get_str("RootDir", ""));
-	if (with_window) {
-		s->_win = new EdwardWindow(s);
-		s->win = s->_win.get();
-		xhui::fly(s->win);
-	} else {
-		s->resource_manager = new ResourceManager(nullptr, "", "", {}, {}, {});
-		s->material_preview_manager = new MaterialPreviewManager(s);
-	}
-	return s;
-}
-
-base::future<Session*> emit_new_session() {
-	auto s = create_session();
-	return s->promise_started.get_future();
-}
 
 #if 0
 bool session_is_empty(Session *s) {
@@ -78,6 +47,9 @@ base::future<Session*> emit_empty_session(Session* parent) {
 #endif
 
 Path Session::guess_root_directory(const Path &filename) {
+	//if (os::fs::is_directory(filename))
+		if (os::fs::exists(filename | "game.ini"))
+			return filename;
 	for (auto &d: filename.all_parents())
 		if (os::fs::exists(d | "game.ini"))
 			return d;
@@ -110,37 +82,23 @@ Session::Session() {
 	ctx = nullptr;
 	cur_doc = nullptr;
 
-	storage = nullptr;
 	resource_manager = nullptr;
 	plugin_manager = nullptr;
 	win = nullptr;
 	drawing_helper = nullptr;
 	line_helper = nullptr;
 	coding_session = new coding::Session;
-
-	all_sessions.add(this);
+	progress = nullptr;
 }
 
-Session::~Session() {
-	// saving the configuration data...
-	xhui::config.set_str("RootDir", str(project_dir));
-	if (storage) {
-		//xhui::config.set_str("Language", xhui::get_cur_language());
-		/*HuiConfig.set_bool("LocalDocumentation", LocalDocumentation);
-		HuiConfig.set_str("WorldScriptVarFile", WorldScriptVarFile);
-		HuiConfig.set_str("ObjectScriptVarFile", ObjectScriptVarFile);
-		HuiConfig.set_str("ItemScriptVarFile", ItemScriptVarFile);*/
-		//HuiConfig.set_int("UpdateNormalMaxTime (ms)", int(UpdateNormalMaxTime * 1000.0f));
-		xhui::config.save(os::app::directory_dynamic | "config.txt");
-		delete storage;
-	}
-
-	base::remove(all_sessions, this);
-
-	//app->end();
-}
+Session::~Session() = default;
 
 DocumentSession* Session::create_doc() {
+	if (promise_started.core->state != base::PromiseState::Succeeded) {
+		msg_error("Session.create_doc() before Session is fully started?!?");
+		int* p = nullptr;
+		*p = 13;
+	}
 	auto doc = new DocumentSession(this);
 	documents.add(doc);
 	if (win) { // only in UI mode
@@ -151,17 +109,9 @@ DocumentSession* Session::create_doc() {
 		//win->set_target(grid_id);
 		//win->add_control("Button", p2s(doc), 0, 0, "");
 	}
+	set_active_doc(doc);
 
 	return doc;
-}
-
-base::future<DocumentSession*> Session::emit_doc() {
-	auto doc = create_doc();
-	promise_started.get_future().then([this, doc] (Session*) {
-		set_active_doc(doc);
-		doc->promise_started(doc);
-	});
-	return doc->promise_started.get_future();
 }
 
 void Session::set_active_doc(DocumentSession* doc) {
@@ -242,38 +192,37 @@ Mode *Session::get_mode(int preferred_type) {
 }
 #endif
 
-void Session::universal_new(int preferred_type) {
-	auto call_new = [preferred_type] (DocumentSession* doc) {
-		if (preferred_type == FD_MODEL) {
-			auto m = new ModeModel(doc);
-			doc->root_mode = m;
-			doc->set_mode(m);
-			m->mode_mesh->mode_mesh_geometry->optimize_view();
-		} else if (preferred_type == FD_WORLD) {
-			auto m = new ModeWorld(doc);
-			m->data->add_initial_data();
-			doc->root_mode = m;
-			doc->set_mode(m);
-			m->optimize_view();
-		} else if (preferred_type == FD_MATERIAL) {
-			auto m = new ModeMaterial(doc);
-			doc->root_mode = m;
-			//m->_new();
-			doc->set_mode(m);
-			m->optimize_view();
-		} /*else if (preferred_type == FD_FONT) {
-			doc->mode_font->_new();
-			doc->set_mode(doc->mode_font);
-			doc->mode_font->optimize_view();
-		}*/
-	};
+DocumentSession* Session::universal_new(int preferred_type) {
+	auto doc = create_doc();
+	if (preferred_type == FD_MODEL) {
+		auto m = new ModeModel(doc);
+		doc->root_mode = m;
+		doc->set_mode(m);
+		m->mode_mesh->mode_mesh_geometry->optimize_view();
+	} else if (preferred_type == FD_WORLD) {
+		auto m = new ModeWorld(doc);
+		m->data->add_initial_data();
+		doc->root_mode = m;
+		doc->set_mode(m);
+		m->optimize_view();
+	} else if (preferred_type == FD_MATERIAL) {
+		auto m = new ModeMaterial(doc);
+		doc->root_mode = m;
+		//m->_new();
+		doc->set_mode(m);
+		m->optimize_view();
+	} /*else if (preferred_type == FD_FONT) {
+		doc->mode_font->_new();
+		doc->set_mode(doc->mode_font);
+		doc->mode_font->optimize_view();
+	}*/
 
-	emit_doc().then(call_new);
+	return doc;
 }
 
 void Session::universal_open(int preferred_type) {
 	storage->file_dialog_x({FD_MODEL, FD_MATERIAL, FD_WORLD, FD_SCRIPT}, preferred_type, false, false).then([this] (const auto& p) {
-		universal_edit(p.kind, p.complete, false);
+		universal_edit(p.complete, false);
 	});
 }
 
@@ -291,7 +240,8 @@ Path make_absolute_path(Session *session, int type, const Path &filename, bool r
 }
 
 // TODO offset -> generic Any parameter
-void Session::universal_edit(int type, const Path &_filename, bool relative_path, int offset) {
+DocumentSession* Session::universal_edit(const Path &_filename, bool relative_path, int offset) {
+	int type = Storage::get_file_kind(_filename);
 	Path filename = make_absolute_path(this, type, add_extension_if_needed(this, type, _filename), relative_path);
 
 	// already open?
@@ -299,70 +249,70 @@ void Session::universal_edit(int type, const Path &_filename, bool relative_path
 		if (d->filename() == filename) {
 			set_active_doc(d);
 			d->cur_mode->on_command(format("jump-to:%d", offset));
-			return;
+			return d;
 		}
 
-	emit_doc().then([type, filename, offset] (DocumentSession* doc) {
-		switch (type){
-			/*case -1:
-				if (filename.basename() == "config.txt")
-					hui::open_document(filename);
-				else if (filename.basename() == "game.ini")
-					mode_admin->basic_settings();
-				break;*/
-			case FD_MODEL: {
-				auto m = new ModeModel(doc);
-				doc->root_mode = m;
-				doc->session->storage->load(filename, m->data.get(), true);
-				doc->set_mode(m->mode_mesh.get());
-				m->mode_mesh->mode_mesh_geometry->optimize_view();
-				break;}
-			case FD_MATERIAL: {
-				auto m = new ModeMaterial(doc);
-				doc->root_mode = m;
-				doc->session->storage->load(filename, m->data, true);
-				doc->set_mode(m);
-				m->optimize_view();
-				break;}
-			case FD_FONT:
-				break;
-			case FD_WORLD: {
-				auto m = new ModeWorld(doc);
-				doc->root_mode = m;
-				doc->session->storage->load(filename, m->data, true);
-				doc->set_mode(m);
-				m->optimize_view();
-				break;}
-			case FD_TERRAIN:
-				break;
-			case FD_CAMERAFLIGHT:
-				break;
-			case FD_SCRIPT:
-			case FD_SHADERFILE:
-			case FD_TEMPLATE:
-				// TODO doc.data ... load
-				doc->set_root_mode("coding/ModeCoding", Any::Dict{
-					{
-						{"_filename_to_load", Any(str(filename))}
-					}});
-				xhui::run_later(0.1f, [doc, offset] {
-					doc->cur_mode->on_command(format("jump-to:%d", offset));
-				});
+	auto doc = create_doc();
+	switch (type){
+		/*case -1:
+			if (filename.basename() == "config.txt")
+				hui::open_document(filename);
+			else if (filename.basename() == "game.ini")
+				mode_admin->basic_settings();
+			break;*/
+		case FD_MODEL: {
+			auto m = new ModeModel(doc);
+			doc->root_mode = m;
+			doc->session->storage->load(filename, m->data.get(), true);
+			doc->set_mode_now(m->mode_mesh.get());
+			m->mode_mesh->mode_mesh_geometry->optimize_view();
+			break;}
+		case FD_MATERIAL: {
+			auto m = new ModeMaterial(doc);
+			doc->root_mode = m;
+			doc->session->storage->load(filename, m->data, true);
+			doc->set_mode_now(m);
+			m->optimize_view();
+			break;}
+		case FD_FONT:
+			break;
+		case FD_WORLD: {
+			auto m = new ModeWorld(doc);
+			doc->root_mode = m;
+			doc->session->storage->load(filename, m->data, true);
+			doc->set_mode_now(m);
+			m->optimize_view();
+			break;}
+		case FD_TERRAIN:
+			break;
+		case FD_CAMERAFLIGHT:
+			break;
+		case FD_SCRIPT:
+		case FD_SHADERFILE:
+		case FD_TEMPLATE:
+			// TODO doc.data ... load
+			doc->set_root_mode("coding/ModeCoding", Any::Dict{
+				{
+					{"_filename_to_load", Any(str(filename))}
+				}});
+			if (doc->cur_mode)
+				doc->cur_mode->on_command(format("jump-to:%d", offset));
 #if 0
-				if (!doc->mode_coding)
-					doc->mode_coding = new ModeCoding(doc);
-				doc->mode_coding->load(filename);
-				doc->set_mode(doc->mode_coding.get());
-				break;
+			if (!doc->mode_coding)
+				doc->mode_coding = new ModeCoding(doc);
+			doc->mode_coding->load(filename);
+			doc->set_mode(doc->mode_coding.get());
+			break;
 #endif
-			case FD_TEXTURE:
-			case FD_SOUND:
-			case FD_FILE:
-				//hui::open_document(filename);
-				break;
-		}
-		//return true;
-	});
+		case FD_TEXTURE:
+		case FD_SOUND:
+		case FD_FILE:
+			//hui::open_document(filename);
+			break;
+		default:
+			error("Unknown file extension: " + str(filename));
+	}
+	return doc;
 }
 
 base::future<void> Session::allow_termination() {

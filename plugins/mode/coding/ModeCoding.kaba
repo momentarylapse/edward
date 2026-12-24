@@ -62,7 +62,7 @@ class ModeCoding extends Mode
 			session.out_error_found(e)
 
 	func mut on_editor_request_open_file(l: coding.Location)
-		session.universal_edit(DataType.SCRIPT, l.filename, false, l.offset)
+		session.universal_edit(l.filename, false, l.offset)
 
 
 	func override on_enter_rec()
@@ -90,7 +90,7 @@ class ModeCoding extends Mode
 	func override on_command(id: string)
 		let x = id.explode(":")
 		match x[0]
-			"new" => session.universal_new(DataType.SCRIPT)
+			"new" => let _ = session.universal_new(DataType.SCRIPT)
 			"open" => session.universal_open(DataType.SCRIPT)
 			"save" =>
 				editor.save(get_filename())

@@ -19,9 +19,11 @@
 #include <mode_world/data/DataWorld.h>
 
 #include "EngineData.h"
+#include "SessionManager.h"
 #include "../Session.h"
 #include "../view/EdwardWindow.h"
 #include "../storage/Storage.h"
+#include "view/DocumentSession.h"
 
 ModeProject::ModeProject(DocumentSession *s): Mode(s)
 	//Mode<ModeProject, DataAdministration>(s, "Administration", nullptr, new DataAdministration(s), nullptr, "menu_administration")
@@ -67,11 +69,13 @@ void ModeProject::create_project(const Path &dir, const string &first_world) {
 	gi.set_str(GameIniData::ID_DEFAULT_WORLD, first_world);
 	gi.save(dir);
 
+	auto session = SessionManager::create_empty_session();
 	session->load_project(dir);
+	DocumentSession doc(session);
 
 	Path world_file = dir | "Maps" | (first_world + ".world");
 	msg_write(format("%sCREATE%s  %s", os::terminal::YELLOW, os::terminal::END, world_file));
-	DataWorld w(doc);
+	DataWorld w(&doc);
 	w.add_initial_data();
 
 	session->storage->save(world_file, &w);
@@ -104,8 +108,6 @@ static void sync_files(const Path &source, const Path &dest, bool required) {
 }
 
 void ModeProject::upgrade_project(const Path &dir) {
-	Storage s(session); // create CANONICAL_SUB_DIR[]
-
 	for (int k=0; k<NUM_FDS; k++)
 		create_directory_recursive(dir | Storage::CANONICAL_SUB_DIR[k]);
 

@@ -82,7 +82,7 @@ public:
 		});
 		event("edit", [this] {
 			if (data->session->resource_manager->material_manager->is_from_file(material())) {
-				data->session->universal_edit(FD_MATERIAL, data->session->resource_manager->material_manager->get_filename(material()).with(".material"), true);
+				data->session->universal_edit(data->session->resource_manager->material_manager->get_filename(material()).with(".material"), true);
 			} else {
 				data->session->error("can not edit internal material");
 			}
