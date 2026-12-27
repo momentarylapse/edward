@@ -791,15 +791,31 @@ void Window::set_cursor(CursorType type) {
 		if (type == CursorType::Crosshair)
 			cursor = glfwCreateStandardCursor(GLFW_CROSSHAIR_CURSOR);
 		if (type == CursorType::ResizeHorizontal)
+#ifdef GLFW_RESIZE_EW_CURSOR
 			cursor = glfwCreateStandardCursor(GLFW_RESIZE_EW_CURSOR);
+#else
+			cursor = glfwCreateStandardCursor(GLFW_HRESIZE_CURSOR);
+#endif
 		if (type == CursorType::ResizeVertical)
+#ifdef GLFW_RESIZE_NS_CURSOR
 			cursor = glfwCreateStandardCursor(GLFW_RESIZE_NS_CURSOR);
+#else
+				cursor = glfwCreateStandardCursor(GLFW_VRESIZE_CURSOR);
+#endif
+#ifdef GLFW_RESIZE_ALL_CURSOR
 		if (type == CursorType::ResizeAll)
 			cursor = glfwCreateStandardCursor(GLFW_RESIZE_ALL_CURSOR);
+#endif
 		if (type == CursorType::PointingHand)
+#ifdef GLFW_POINTING_HAND_CURSOR
 			cursor = glfwCreateStandardCursor(GLFW_POINTING_HAND_CURSOR);
+#else
+			cursor = glfwCreateStandardCursor(GLFW_HAND_CURSOR);
+#endif
+#ifdef GLFW_NOT_ALLOWED_CURSOR
 		if (type == CursorType::NotAllowed)
 			cursor = glfwCreateStandardCursor(GLFW_NOT_ALLOWED_CURSOR);
+#endif
 		cursor_map.set(type, cursor);
 	}
 	glfwSetCursor(window, cursor);
