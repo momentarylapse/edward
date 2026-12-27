@@ -12,7 +12,6 @@ public:
 	WelcomeDialog();
 	void update_project_list();
 
-	Array<ProjectInfo> projects;
 	Path new_project_directory;
 };
 

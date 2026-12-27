@@ -17,8 +17,10 @@
 #include <lib/kaba/kaba.h>
 #include <y/helper/ResourceManager.h>
 
+#include "lib/base/sort.h"
 #include "lib/os/date.h"
 #include "lib/os/filesystem.h"
+#include "lib/os/terminal.h"
 #include "mode_project/data/GameIniData.h"
 
 
@@ -31,6 +33,14 @@ SessionFlags operator|(SessionFlags lhs, SessionFlags rhs) {
 }
 bool operator&(SessionFlags lhs, SessionFlags rhs) {
 	return ((int)lhs & (int)rhs);
+}
+
+string ProjectInfo::name() const {
+	return directory.basename();
+}
+
+bool ProjectInfo::missing() const {
+	return last_usage < 0;
 }
 
 bool SessionManager::any_session_running() {
@@ -129,16 +139,39 @@ void SessionManager::init() {
 	load_project_list();
 }
 
+void SessionManager::read_project_info(ProjectInfo& p) {
+	p.last_usage = -1;
+	if (auto t = os::fs::mtime(p.directory | ".edward.session"))
+		p.last_usage = t->time;
+	if (p.last_usage < 0)
+		if (auto t = os::fs::mtime(p.directory | "game.ini"))
+			p.last_usage = t->time;
+
+	GameIniData ini;
+	ini.load(p.directory);
+	p.api_version = ini.get_str(RawConfig::ID_API_VERSION, "0.1");
+
+	if (os::fs::exists(p.directory | ".git")) {
+		try {
+			p.git_status = GitStatus::UNCOMMITTED_CHANGES;
+			if (os::terminal::shell_execute(format("cd '%s'; git status --short -uno", p.directory)) == "")
+				p.git_status = GitStatus::CLEAN;
+			else if (os::terminal::shell_execute(format("cd '%s'; git status --short -uno -b", p.directory)).explode("\n")[0].find(" [ahead ") >= 0)
+				p.git_status = GitStatus::AHEAD_ORIGIN;
+		} catch (...) {
+			p.git_status = GitStatus::UNKNOWN;
+		}
+	} else {
+		p.git_status = GitStatus::NO_REPOSITORY;
+	}
+}
+
 void SessionManager::load_project_list() {
 	all_projects.clear();
-	for (const auto& p: xhui::config.get_str_array("projects")) {
-		int64 last_usage = -1;
-		if (auto t = os::fs::mtime(Path(p) | ".edward.session"))
-			last_usage = t->time;
-		if (last_usage < 0)
-			if (auto t = os::fs::mtime(Path(p) | "game.ini"))
-				last_usage = t->time;
-		all_projects.add({.directory = p, .last_usage = last_usage});
+	for (const auto& pp: xhui::config.get_str_array("projects")) {
+		ProjectInfo p = {.directory = pp, .git_status = GitStatus::UNKNOWN};
+		read_project_info(p);
+		all_projects.add(p);
 	}
 }
 
@@ -159,7 +192,33 @@ void SessionManager::add_project(const Path& dir) {
 	save_project_list();
 }
 
-Array<ProjectInfo> SessionManager::list_projects() {
-	return all_projects;
+void SessionManager::remove_project(const Path& dir) {
+	base::remove_if(all_projects, [dir] (const ProjectInfo& p) {
+		return p.directory == dir;
+	});
+	save_project_list();
+}
 
+void SessionManager::update_project_info(ProjectInfo& p) {
+	read_project_info(p);
+	if (auto pp = base::find_by_element(all_projects, &ProjectInfo::directory, p.directory))
+		*pp = p;
+	save_project_list();
+}
+
+void SessionManager::project_pull(ProjectInfo& p) {
+	try {
+		const string e = os::terminal::shell_execute(format("cd '%s'; git pull", p.directory));
+		msg_write(e);
+	} catch (...) {
+		p.git_status = GitStatus::UNKNOWN;
+	}
+	update_project_info(p);
+}
+
+Array<ProjectInfo> SessionManager::list_projects() {
+	base::inplace_sort(all_projects, [] (const ProjectInfo& a, const ProjectInfo& b) {
+		return a.name().icompare(b.name()) <= 0;
+	});
+	return all_projects;
 }
