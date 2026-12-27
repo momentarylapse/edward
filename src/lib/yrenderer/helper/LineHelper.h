@@ -3,6 +3,7 @@
 #include <lib/image/color.h>
 #include <lib/math/rect.h>
 #include <lib/math/mat4.h>
+#include <lib/math/vec2.h>
 
 struct vec3;
 
@@ -16,7 +17,7 @@ namespace yrenderer {
 
 class LineHelper {
 public:
-	void start_frame(float ui_scale=1);
+	void start_frame(const vec2& ui_scale=vec2(1,1));
 	void begin_draw(const RenderParams& params, RenderViewData& rvd);
 	void set_z_test(bool enabled);
 	void set_blending(bool enabled);
@@ -29,7 +30,7 @@ public:
 
 	color _color;
 	float line_width = 1;
-	float ui_scale = 1;
+	vec2 ui_scale = vec2(1,1);
 	bool use_z = true;
 	bool use_blending = false;
 	rect area;

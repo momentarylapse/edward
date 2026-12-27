@@ -6,7 +6,6 @@ use async.*
 class extern Painter extends image.Painter as @noauto
 	var _area: Rect
 	var native_area: Rect
-	var ui_scale: f32
 	func extern override __delete__()
 
 
@@ -23,7 +22,7 @@ struct extern TextLayout
 	func extern mut __init__()
 	func extern mut __delete__()
 	func extern mut __assign__(o: TextLayout)
-	func extern static from_format_string(p: image.Painter, s: string, font_size=-1.0, align=-1) -> TextLayout
+	func extern static from_format_string(s: string, font_size=-1.0, ui_scale=vec2(1,1), align=-1) -> TextLayout
 
 
 # base line will be at y = (pos.y + font_size)

@@ -239,7 +239,7 @@ Window x '' padding=0
 	});
 	event_xp(id, xhui::event_id::JustBeforeDraw, [this] (Painter* p) {
 		session->material_preview_manager->update();
-		session->line_helper->start_frame(p->ui_scale.y);
+		session->line_helper->start_frame(p->ui_scale);
 	});
 	event_xp("overlay-area", xhui::event_id::Draw, [this] (Painter* p) {
 		p->set_color(White);

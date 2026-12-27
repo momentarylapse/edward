@@ -127,7 +127,7 @@ class extern RenderViewData
 class extern LineHelper
 	func extern mut __init__()
 	func extern mut __delete__()
-	func extern mut start_frame(ui_scale=1.0)
+	func extern mut start_frame(ui_scale=vec2(1,1))
 	func extern mut begin_draw(params: RenderParams, rvd: RenderViewData)
 	func extern mut set_color(c: Color)
 	func extern mut set_z_test(enabled: bool)

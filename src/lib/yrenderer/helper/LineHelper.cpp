@@ -9,7 +9,7 @@
 
 namespace yrenderer {
 
-void LineHelper::start_frame(float _ui_scale) {
+void LineHelper::start_frame(const vec2& _ui_scale) {
 	ui_scale = _ui_scale;
 	if (aux)
 		aux->reset_frame();
@@ -51,13 +51,13 @@ void LineHelper::set_blending(bool enabled) {
 	use_blending = enabled;
 }
 
-static void add_vb_line(Array<ygfx::VertexX>& vertices, const vec3& a, const vec3& b, const rect& area, float line_width, float ui_scale, const color& col) {
+static void add_vb_line(Array<ygfx::VertexX>& vertices, const vec3& a, const vec3& b, const rect& area, float line_width, const vec2& ui_scale, const color& col) {
 	float w = area.width();
 	float h = area.height();
 	vec2 ba_pixel = vec2((b.x - a.x) * w, (b.y - a.y) * h);
 	vec2 dir_pixel = ba_pixel.normalized();
 	vec2 o_pixel = dir_pixel.ortho();
-	vec3 r = vec3(o_pixel.x/ w, o_pixel.y/ h, 0) * (line_width / 2) * ui_scale * 2; // *2 ...because we're mapping to -1:+1 ?!?
+	vec3 r = vec3((o_pixel.x * ui_scale.x) / w, (o_pixel.y * ui_scale.y) / h, 0) * (line_width / 2) * 2; // *2 ...because we're mapping to -1:+1 ?!?
 	vec3 a0 = a - r;
 	vec3 a1 = a + r;
 	vec3 b0 = b - r;
