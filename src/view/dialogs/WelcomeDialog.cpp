@@ -160,7 +160,7 @@ Window ? 'Welcome to edward'
 				Label ? 'Directory' right disabled
 				Button new-project-directory '' tooltip='Directory of the new project'
 			Label ? '' expandy
-			Button new-project 'Create project' primary disabled
+			Button new-project 'Create project' default disabled
 )foo");
 
 	auto list = (xhui::ListView*)get_control("projects");

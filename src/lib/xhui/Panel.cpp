@@ -145,6 +145,17 @@ bool Panel::handle_event(const string& _id, const string& _msg, bool is_default)
 			e.f();
 			any_match = true;
 		}
+
+	// forward default activation ([Return] key) to default button
+	if (msg == event_id::ActivateDialogDefault) {
+		// TODO find "closest" one!
+		// e.g. when each tab page has its own default button
+		for (auto c: controls)
+			if (c->type == ControlType::Button and c->enabled)
+				if (static_cast<Button*>(c)->_default)
+					any_match |= c->emit_event(event_id::Activate, true);
+	}
+
 	if (propagate_events and owner)
 		any_match |= owner->handle_event(id, msg, is_default);
 	return any_match;

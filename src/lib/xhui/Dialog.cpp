@@ -75,16 +75,6 @@ Dialog::Dialog(const string& _title, int _width, int _height, Panel* parent, Dia
 	area = {0, min_width_user, 0, min_height_user};
 	float wp = Theme::_default.window_padding;
 	padding = rect(wp, wp, wp, wp);
-
-	// forward default activation ([Return] key) to default button
-	event_x("*", event_id::ActivateDialogDefault, [this] {
-		for (auto c: controls)
-			if (c->type == ControlType::Button) {
-				auto b = static_cast<Button*>(c);
-				if (b->_default)
-					b->emit_event(event_id::Activate, true);
-			}
-	});
 }
 
 Dialog::Dialog(const string& id, Panel* parent) : Dialog("", 400, 300, parent) {
