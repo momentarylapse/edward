@@ -8,10 +8,19 @@
 
 namespace layout {
 
+bool value_needs_escaping(const string& s) {
+	for (auto x: s)
+		if (x == '\\' or x == ' ' or x == ',' or x == '\t' or x == '\n' or x == '\'' or x == '\"')
+			return true;
+	return false;
+}
+
 string Option::str() const {
-	if (value.num > 0)
-		return key + "=" + value;
-	return key;
+	if (value == "")
+		return key;
+	if (value_needs_escaping(value))
+		return key + "='" + value.escape() + "'";
+	return key + "=" + value;
 }
 
 string Option::value_or(const string& default_value) const {
@@ -22,8 +31,14 @@ string Option::value_or(const string& default_value) const {
 
 Option Option::parse(const string& s) {
 	int p = s.find("=");
-	if (p > 0)
-		return {s.head(p).replace("-", ""), s.sub(p + 1)};
+	if (p > 0) {
+		// key=value
+		string value = s.sub(p + 1);
+		if (value.head(1) == "'")
+			value = value.sub(1, -1).unescape();
+		return {s.head(p).replace("-", ""), value};
+	}
+	// key
 	return {s.replace("-", ""), ""};
 }
 

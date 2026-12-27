@@ -88,7 +88,7 @@ Panel project ''
 		info += format("  <span alpha='50%%' size='small'>%s</span>", nice_path(p.directory));
 		tooltip += format("\nLocation: %s", nice_path(p.directory));
 		set_string("info", info);
-		set_options("info", format("tooltip='%s'", tooltip));
+		set_tooltip("info", tooltip);
 	}
 
 	void on_name() {

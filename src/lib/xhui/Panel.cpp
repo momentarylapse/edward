@@ -312,7 +312,9 @@ void Panel::activate(const string &id) {
 }
 
 void Panel::set_tooltip(const string& id, const string& tip) {
-	set_options(id, "tooltip=" + tip);
+	for (auto& c: controls)
+		if (c->id == id)
+			c->set_option("tooltip", tip);
 }
 
 void Panel::set_options(const string& id, const string& options) {
@@ -443,10 +445,6 @@ void Panel::_add_control(const string &ns, const Resource &cmd, const string &pa
 	if (cmd.image().num > 0)
 		set_image(cmd.id, cmd.image());*/
 
-
-	string tooltip = get_language_t(ns, cmd.id, cmd.value("tooltip"));
-	if (tooltip.num > 0)
-		set_tooltip(cmd.id, tooltip);
 
 	for (const Resource &c: cmd.children)
 		_add_control(ns, c, cmd.id);
