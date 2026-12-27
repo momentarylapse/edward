@@ -56,8 +56,9 @@ Array<const char*> get_required_instance_extensions(bool glfw, bool validation, 
 
 	// default
 	extensions.add(VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME);
+	extensions.add(VK_EXT_SWAPCHAIN_COLOR_SPACE_EXTENSION_NAME);
 #ifdef OS_MAC
-	extensions.add("VK_KHR_portability_enumeration");
+	extensions.add(VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME);
 #endif
 
 #ifdef HAS_LIB_GLFW

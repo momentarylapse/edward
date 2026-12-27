@@ -22,6 +22,7 @@ public:
 	static Context* create(Window* window);
 
 #if HAS_LIB_VULKAN
+	void _clean_swap_chain_and_stuff(bool full);
 	void _create_swap_chain_and_stuff();
 #endif
 	void rebuild_default_stuff();
@@ -51,6 +52,7 @@ public:
 	vulkan::CommandBuffer* current_command_buffer() const;
 	vulkan::FrameBuffer* current_frame_buffer() const;
 
+	bool window_resized = false;
 	vulkan::SwapChain *swap_chain = nullptr;
 	vulkan::RenderPass* render_pass = nullptr;
 	vulkan::DepthBuffer* depth_buffer = nullptr;

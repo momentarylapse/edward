@@ -62,6 +62,7 @@ public:
 	uint32_t image_count;
 	Array<VkImageView> _image_views;
 	Device* device;
+	SwapChainSupportDetails swap_chain_support;
 
 	explicit SwapChain(Device* device);
 	~SwapChain();

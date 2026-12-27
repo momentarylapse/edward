@@ -20,9 +20,11 @@ Context::Context(Window* w, ygfx::Context* ctx, ygfx::FontManager* fm) {
 
 Painter* Context::prepare_draw() {
 	context->make_current();
-	if (!swap_chain->acquire_image(&image_index, image_available_semaphore)) {
+	if (!swap_chain->acquire_image(&image_index, image_available_semaphore) or window_resized) {
 		rebuild_default_stuff();
-		return nullptr;
+		window_resized = false;
+		if (!swap_chain->acquire_image(&image_index, image_available_semaphore))
+			return nullptr;
 	}
 
 	auto f = wait_for_frame_fences[image_index];
@@ -72,12 +74,29 @@ void Context::end_draw(Painter *p) {
 }
 
 
+void Context::_clean_swap_chain_and_stuff(bool full) {
+	if (full)
+		delete render_pass;
+	delete depth_buffer;
+	for (auto cb: command_buffers)
+		delete cb;
+	command_buffers.clear();
+	for (auto f: wait_for_frame_fences)
+		delete f;
+	wait_for_frame_fences.clear();
+
+	if (full) {
+		delete swap_chain;
+	}
+}
+
 
 void Context::_create_swap_chain_and_stuff() {
 	auto flags = vulkan::OutputFlags::INPUT_SRGB;
 	if (color_space_shaders == ColorSpace::Linear)
 		flags = vulkan::OutputFlags::INPUT_LINEAR;
-	if (swap_chain) {
+	bool fully_create = (swap_chain == nullptr);
+	if (!fully_create) {
 		int w, h;
 		glfwGetFramebufferSize(window->window, &w, &h);
 		swap_chain->rebuild(w, h, flags, vulkan::SyncMode::SYNCED);
@@ -93,12 +112,15 @@ void Context::_create_swap_chain_and_stuff() {
 		command_buffers.add(device->command_pool->create_command_buffer());
 
 	depth_buffer = swap_chain->create_depth_buffer();
-	render_pass = swap_chain->create_render_pass(depth_buffer);
+	if (fully_create)
+		render_pass = swap_chain->create_render_pass(depth_buffer);
 	frame_buffers = swap_chain->create_frame_buffers(render_pass, depth_buffer);
 
-	aux = context->_create_auxiliary_stuff();
-	text_cache->aux = aux;
-	aux->rebuild(render_pass);
+	if (fully_create) {
+		aux = context->_create_auxiliary_stuff();
+		text_cache->aux = aux;
+		aux->rebuild(render_pass);
+	}
 }
 
 Context* Context::create(Window* window) {
@@ -142,12 +164,13 @@ void Context::rebuild_default_stuff() {
 
 	device->wait_idle();
 
-	//_delete_swap_chain_and_stuff();
+	_clean_swap_chain_and_stuff(false);
 	_create_swap_chain_and_stuff();
+	window_resized = false;
 }
 
 void Context::resize(int w, int h) {
-	rebuild_default_stuff();
+	window_resized = true;
 }
 
 vulkan::CommandBuffer* Context::current_command_buffer() const {

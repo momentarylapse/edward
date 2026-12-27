@@ -139,6 +139,7 @@ void Control::set_option(const string& key, const string& value) {
 		enable(value._bool() or value == "");
 	} else if (key == "tooltip") {
 		tooltip = value;
+		ignore_hover = false;
 	} else {
 		Node::set_option(key, value);
 		request_redraw();

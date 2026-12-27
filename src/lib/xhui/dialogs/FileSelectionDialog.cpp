@@ -38,7 +38,7 @@ Dialog xxx ''
 		Edit filename ''
 		---|
 		Grid ? ''
-			Button create-directory '+' tooltip='Create directory'
+			Button create-directory '+' tooltip='Create directory' flat
 			Label ? '' expandx
 			Button cancel 'Cancel' width=70
 			Button ok 'Save' width=70 disabled default
@@ -50,7 +50,7 @@ Dialog xxx ''
 		FileSelector files ''
 		---|
 		Grid ? ''
-			Button create-directory '+' tooltip='Create directory'
+			Button create-directory '+' tooltip='Create directory' flat
 			Label ? '' expandx
 			Button cancel 'Cancel' width=70
 			Button ok 'Open' width=70 disabled default

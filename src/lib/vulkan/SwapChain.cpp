@@ -97,7 +97,9 @@ VkSurfaceFormatKHR choose_swap_surface_format(const Array<VkSurfaceFormatKHR>& a
 		if (format.colorSpace == VK_COLOR_SPACE_DISPLAY_P3_LINEAR_EXT)
 			rating += hdr ? 203 : 0;
 		if (format.colorSpace == VK_COLOR_SPACE_BT2020_LINEAR_EXT)
-			rating += hdr ? 200 : 0;
+			rating += hdr ? 202 : 0;
+		if (format.colorSpace == VK_COLOR_SPACE_BT709_LINEAR_EXT)
+			rating += hdr ? 201 : 0;
 
 		if (format.format == VK_FORMAT_B8G8R8A8_UNORM)
 			rating += input_srgb ? 12 : 2;
@@ -230,7 +232,8 @@ void SwapChain::rebuild(int w, int h, OutputFlags flags, SyncMode sync_mode) {
 	width = w;
 	height = h;
 
-	const SwapChainSupportDetails swap_chain_support = query_swap_chain_support(device->physical_device, device->surface);
+	if (!swap_chain)
+		swap_chain_support = query_swap_chain_support(device->physical_device, device->surface);
 
 	if (verbosity >= 2) {
 		msg_write("-----SWAPCHAIN----");
@@ -364,9 +367,9 @@ bool SwapChain::present(int image_index, const Array<Semaphore*> &wait_sem) {
 
 	VkResult result = vkQueuePresentKHR(device->present_queue.queue, &present_info);
 
-	if (result == VK_ERROR_OUT_OF_DATE_KHR or result == VK_SUBOPTIMAL_KHR)
+	if (result == VK_ERROR_OUT_OF_DATE_KHR /*or result == VK_SUBOPTIMAL_KHR*/)
 		return false;
-	if (result != VK_SUCCESS)
+	if (result != VK_SUCCESS and result != VK_SUBOPTIMAL_KHR)
 		throw Exception("failed to present swap chain image!  " + result2str(result));
 	return true;
 }
