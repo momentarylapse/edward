@@ -52,6 +52,8 @@ void Button::on_mouse_enter(const vec2&) {
 		state = State::HOVER;
 	request_redraw();
 	emit_event(event_id::MouseEnter, false);
+	if (label.url)
+		get_window()->set_cursor(CursorType::PointingHand);
 }
 
 void Button::on_mouse_leave(const vec2&) {

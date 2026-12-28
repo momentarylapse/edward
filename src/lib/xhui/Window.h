@@ -41,6 +41,17 @@ struct InputState {
 	int key_char = 0;
 };
 
+enum class CursorType {
+	Default,
+	IBeam,
+	Crosshair,
+	PointingHand,
+	ResizeHorizontal,
+	ResizeVertical,
+	ResizeAll,
+	NotAllowed
+};
+
 class Window : public Panel {
 	friend class Painter;
 	friend class Control;
@@ -155,6 +166,7 @@ public:
 	bool _destroy_requested = false;
 
 	void set_key_code(const string& id, int key_code);
+	void set_cursor(CursorType type);
 
 	shared_array<Dialog> dialogs;
 	base::promise<void> end_run_promise;

@@ -1,18 +1,15 @@
 #include "Edit.h"
-
-#include <lib/base/algo.h>
-#include <lib/base/sort.h>
-#include <lib/os/time.h>
-
 #include "../Painter.h"
 #include "../Theme.h"
-#include <lib/ygraphics/font.h>
+#include <lib/base/algo.h>
 #include <lib/base/iter.h>
+#include <lib/base/sort.h>
+//#include <lib/os/time.h>
+#include <lib/ygraphics/font.h>
+#include <lib/ygraphics/TextCache.h>
 #include <lib/os/msg.h>
 #include <cmath>
 #include <locale>
-
-#include "lib/ygraphics/TextCache.h"
 
 namespace xhui {
 
@@ -97,6 +94,14 @@ string Edit::get_string() {
 vec2 Edit::get_content_min_size() const {
 	return {80, 20};
 }
+
+void Edit::on_mouse_enter(const vec2 &m) {
+	get_window()->set_cursor(CursorType::IBeam);
+}
+
+/*void Edit::on_mouse_leave(const vec2 &m) {
+	get_window()->set_cursor(CursorType::Default);
+}*/
 
 void Edit::on_left_button_down(const vec2& m) {
 	set_cursor_pos(xy_to_index(m), get_window()->is_key_pressed(KEY_SHIFT) ? CursorMovingMode::Selecting : CursorMovingMode::Default);
