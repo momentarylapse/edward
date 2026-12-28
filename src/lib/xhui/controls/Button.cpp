@@ -107,7 +107,7 @@ void Button::_draw(Painter *p) {
 			bg = Theme::_default.background_active;
 		}
 	}
-	if (primary or state != State::DEFAULT or !flat) {
+	if ((primary or state != State::DEFAULT or !flat) and !label.url) {
 		p->set_color(bg);
 		p->set_roundness(Theme::_default.button_radius);
 		p->draw_rect(area);
@@ -115,6 +115,12 @@ void Button::_draw(Painter *p) {
 	}
 
 	label._draw(p);
+	if (state != State::DEFAULT and label.url) {
+		p->set_color(Theme::_default.text_link);
+		p->set_line_width(1);
+		float dy = label.font_size * 0.65f - label.area.height()/2 + 1;
+		p->draw_line(label.area.p01() + vec2(0, dy), label.area.p11() + vec2(0, dy));
+	}
 }
 
 void Button::set_option(const string& key, const string& value) {
@@ -135,7 +141,7 @@ void Button::set_option(const string& key, const string& value) {
 		request_redraw();
 	} else if (key == "url") {
 		flat = true;
-		//padding = {0, 0, 0, 0};
+		padding = {4, 4, 4, 4};
 		//label.margin.y1 = label.margin.y2 = Theme::_default.label_margin_y;
 		label.set_option("bold", "false");
 		label.set_option("url", "true");

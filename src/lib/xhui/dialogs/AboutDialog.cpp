@@ -10,7 +10,7 @@
 
 namespace xhui {
 
-AboutDialog::AboutDialog(Panel* parent) : Dialog("About", 400, 400, parent) {
+AboutDialog::AboutDialog(Panel* parent) : Dialog("About", 400, 400, parent, DialogFlags::CloseByEscape) {
 	from_source(R"foo(
 Dialog about-dialog 'About' width=400 height=400
 	Grid ? '' spacing=0
