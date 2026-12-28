@@ -151,7 +151,7 @@ void SessionManager::read_project_info(ProjectInfo& p) {
 	ini.load(p.directory);
 	p.api_version = ini.get_str(RawConfig::ID_API_VERSION, "0.1");
 
-	if (os::fs::exists(p.directory | ".git")) {
+	if (os::fs::exists(p.directory | ".git") or os::fs::exists(p.directory.parent() | ".git")) {
 		try {
 			p.git_status = GitStatus::UNCOMMITTED_CHANGES;
 			if (os::terminal::shell_execute(format("cd '%s'; git status --short -uno", p.directory)) == "")

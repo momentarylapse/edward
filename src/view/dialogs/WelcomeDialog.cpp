@@ -126,7 +126,15 @@ Panel project ''
 	}
 
 	void on_delete() {
-
+		xhui::QuestionDialog::ask(this, nice_path(p.directory), "Permanently delete this project?").then([this] (xhui::Answer answer) {
+			if (answer == xhui::Answer::Yes) {
+				os::fs::remove(p.directory);
+				SessionManager::remove_project(p.directory);
+				xhui::run_later(0.01f, [this] {
+					dlg->update_project_list();
+				});
+			}
+		});
 	}
 
 	void on_upgrade() {
