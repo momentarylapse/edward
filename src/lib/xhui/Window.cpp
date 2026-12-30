@@ -338,6 +338,7 @@ void Window::redraw(const string &id) {
 void Window::update_layout() {
 	_update_layout_requested = true;
 	_refresh_requested = true;
+	negotiate_outer_area(area);
 	update_hover(mouse_position());
 }
 
@@ -458,7 +459,10 @@ void Window::_on_mouse_wheel(const vec2 &d) {
 		c->on_mouse_wheel(d);
 		return !allow_event_propagation;
 	};
-	layout::visit_up(top_control.get(), mouse_position(), ff);
+	if (dialogs.num > 0)
+		layout::visit_up(dialogs.back().get(), mouse_position(), ff);
+	else
+		layout::visit_up(top_control.get(), mouse_position(), ff);
 	on_mouse_wheel(d);
 }
 
