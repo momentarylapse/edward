@@ -5,10 +5,11 @@
 
 namespace layout {
 
-// F : Node* -> bool
-//   (return: finished/stop)
+// "up" - from leaves to root
+// - F : Node* -> bool
+//     (return: finished/stop)
 template<class F>
-bool visit_down(Node* node, const vec2& p, F f) {
+bool visit_up(Node* node, const vec2& p, F f) {
 	// branch filter
 	if (!node->area.inside(p) or !node->visible)
 		return false;
@@ -16,7 +17,7 @@ bool visit_down(Node* node, const vec2& p, F f) {
 	// children?
 	for (auto c: base::reverse(node->_get_children(ChildFilter::OnlyActive)))
 		if (c->area.inside(p) and c->visible) {
-			if (visit_down(const_cast<Node*>(c), p, f))
+			if (visit_up(const_cast<Node*>(c), p, f))
 				return true;
 		}
 

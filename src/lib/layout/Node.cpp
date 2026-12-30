@@ -219,16 +219,17 @@ void Node::set_option(const string& key, const string& value) {
 		visible = false;
 	} else if (key == "visible") {
 		visible = value._bool() or value == "";
+		// FIXME needs to signal to the root node, to update layout/hover/etc.
 	}
 }
 
-Node* get_hover(Node* top, const vec2& p) {
+Node* get_hover(Node* root, const vec2& p) {
 	Node* h = nullptr;
 	auto xx = [&h] (Node* n) {
 		h = n;
 		return true;
 	};
-	visit_down(top, p, xx);
+	visit_up(root, p, xx);
 	return h;
 }
 

@@ -46,7 +46,7 @@ void Viewport::on_mouse_wheel(const vec2& d) {
 		offset.y = clamp(offset.y, 0.0f, content_size.y - area.height());
 		child->negotiate_outer_area({area.p00() - offset, area.p00() + content_size - offset});
 	}
-	request_redraw();
+	request_update_layout();
 	prevent_event_propagation();
 }
 

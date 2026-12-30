@@ -68,6 +68,7 @@ public:
 	void _compress_events();
 
 	void redraw(const string& id);
+	void update_layout();
 
 	string get_title() const { return title; }
 	void set_title(const string& t);
@@ -129,6 +130,7 @@ protected:
 	bool allow_event_propagation = true;
 
 	bool _refresh_requested = true;
+	bool _update_layout_requested = true;
 	void _on_draw();
 
 	Control* get_hover_control(const vec2& p);
