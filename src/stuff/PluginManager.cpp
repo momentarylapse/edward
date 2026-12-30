@@ -53,9 +53,15 @@ void PluginManager::execute(const Path& filename) {
 		return;
 	}
 	auto m = *x;
-	typedef void func_t();
-	if (auto f = (func_t*)m->match_function("main", "void", {}))
+	typedef void func_doc_t(DocumentSession*);
+	typedef void func_void_t();
+	if (auto f = (func_doc_t*)m->match_function("main", "void", {"DocumentSession&"})) {
+		f(session->cur_doc);
+	} else if (auto f = (func_void_t*)m->match_function("main", "void", {})) {
 		f();
+	} else {
+		session->error("can not find 'func main(DocumentSession&)'");
+	}
 
 	//kaba::DeleteAllScripts(true, true);
 }

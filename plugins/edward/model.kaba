@@ -1,5 +1,6 @@
 use os
 use gl
+use polymesh
 use .common.*
 use .multiview.*
 
@@ -32,39 +33,7 @@ struct Edge extends MultiView.SingleData
 	#  Vertex[1] = surf.Triangle[Triangle[0]].Vertex[(Side[0] + 1) % 3]
 	#  same for Triangle/Side[1] but Vertex[0 <-> 1]
 
-struct Mesh
-	struct Vertex extends MultiView.SingleData
-		var normal_mode: i32
-		var bone_index: i32
-
-		var normal_dirty: bool
-		var ref_count: i32
-		var surface: i32
-
-	struct Polygon extends MultiView.SingleData
-		struct Side
-			var vertex: i32
-			var edge: i32
-			var edge_direction: i32
-			var skin_vertex: vec3[MAX_TEXTURES]
-			var normal_index: i32
-			var normal: vec3
-			var triangulation: i8[3]
-		var side: Side[]
-		var temp_normal: vec3
-		var normal_dirty, triangulation_dirty: bool
-		var material: i32
-		func __init__()
-
-	func extern __init__()
-	func extern __delete__()
-	func extern mut __assign__(o: Mesh)
-	func extern mut add(o: Mesh)
-	func extern transform(matrix: mat4) -> Mesh
-	func extern invert() -> Mesh
-
-	var vertices: Vertex[]
-	var polygons: Polygon[]
+struct Mesh extends polymesh.Mesh
 
 #	var balls: Ball[]
 #	var edge: Edge[]
@@ -101,13 +70,13 @@ struct SurfacePoint
 func extern mesh_surface_points(mesh: Mesh, radius: f32) -> SurfacePoint[]
 
 
-class DataModel extends Data
+class extern DataModel extends Data
 	let MAX_POLY_VERTICES_PER_FACE = 16
 	let MAX_POLY_FACES = 32
 	let MAX_POLY_EDGES = 32 * 4
 
 
-	struct Material
+	struct extern Material
 		var filename: os.Path
 		var material: y.Material&
 		var num_textures: i32
@@ -128,7 +97,7 @@ class DataModel extends Data
 		var shininess: f32
 		func __assign__(other: Material)
 
-	struct Effect
+	struct extern Effect
 		var kind, surface, vertex: i32
 		var size, speed, intensity: i32
 		var colors: Color[3]
@@ -188,15 +157,15 @@ class DataModel extends Data
 
 
 	# geometry
-	struct Skin
+#	struct Skin
 		# general properties
-		var normal_mode_all: i32
+#		var normal_mode_all: i32
 
 		# vertices
-		var vertex: Mesh.Vertex[]
+#		var vertex: Mesh.Vertex[]
 
 		# sub skins
-		var sub: SubSkin[]
+#		var sub: SubSkin[]
 
 	struct Bone extends MultiView.SingleData
 		var parent: i32
@@ -242,7 +211,7 @@ class DataModel extends Data
 #		var model: void*
 #		func __init__()
 
-	struct MetaData
+	struct extern MetaData
 		# level of detail
 		var detail_dist: f32[3]
 		var detail_factor: i32[3]
@@ -287,7 +256,7 @@ class DataModel extends Data
 #	int SkinVertMat, SkinVertTL
 
 	# old geometry
-	var skin: Skin[4]
+#	var skin: Skin[4]
 
 
 	#ModelPolyhedron Poly[]
