@@ -46,7 +46,7 @@ public:
 	DialogFlags flags;
 	bool _destroy_requested = false;
 	owned<DialogHeader> header;
-	owned<DialogOutside> outside;
+	owned<Control> outside;
 	base::promise<void> basic_promise;
 };
 

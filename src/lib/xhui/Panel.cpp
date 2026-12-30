@@ -64,13 +64,16 @@ vec2 Panel::get_content_min_size() const {
 void Panel::add_child(shared<Control> c, int x, int y) {
 	if (target_control) {
 		target_control->add_child(c, x, y);
+	} else if (top_control) {
+		// we might have a "secret" toplevel...
+		top_control->add_child(c, x, y);
 	} else {
 		top_control = c;
+		// don't register sub-panels!
+		if (c->type != ControlType::Panel)
+			c->_register(this);
+		request_redraw();
 	}
-	// don't register sub-panels!
-	if (c->type != ControlType::Panel)
-		c->_register(this);
-	request_redraw();
 }
 
 void Panel::set_target(const string& id) {

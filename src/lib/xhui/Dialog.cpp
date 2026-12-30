@@ -48,22 +48,23 @@ public:
 
 class DialogOutside : public Control {
 public:
-	explicit DialogOutside(const std::function<void()>& f) : Control(":outside:") {
-		f_click = f;
+	explicit DialogOutside(Dialog* d) : Control(":outside:") {
+		dialog = d;
 	}
-	void on_left_button_down(const vec2& m) override {
-		f_click();
+	void on_left_button_up(const vec2& m) override {
+		if (dialog->flags & DialogFlags::CloseByClickOutside)
+			dialog->request_destroy();
 	}
-	std::function<void()> f_click;
+	Array<const Node*> _get_children(ChildFilter f) const override {
+		return {dialog};
+	}
+	Dialog* dialog;
 };
 
 Dialog::Dialog(const string& _title, int _width, int _height, Panel* parent, DialogFlags _flags) : Panel("dialog") {
 	type = ControlType::Dialog;
 	flags = _flags;
-	outside = new DialogOutside([this] {
-		if (flags & DialogFlags::CloseByClickOutside)
-			request_destroy();
-	});
+	outside = new DialogOutside(this);
 	if (!(flags & DialogFlags::NoHeader))
 		header = new DialogHeader(id + ":header", _title, [this] {
 			if (!handle_event(event_id::Close, event_id::Close, true))
@@ -85,7 +86,6 @@ Dialog::~Dialog() = default;
 
 Array<const layout::Node*> Dialog::_get_children(ChildFilter f) const {
 	Array<const Node*> r;
-	r.add(outside.get());
 	if (header)
 		r.add(header.get());
 	if (top_control)

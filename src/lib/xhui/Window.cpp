@@ -460,7 +460,7 @@ void Window::_on_mouse_wheel(const vec2 &d) {
 		return !allow_event_propagation;
 	};
 	if (dialogs.num > 0)
-		layout::visit_up(dialogs.back().get(), mouse_position(), ff);
+		layout::visit_up(dialogs.back()->outside.get(), mouse_position(), ff);
 	else
 		layout::visit_up(top_control.get(), mouse_position(), ff);
 	on_mouse_wheel(d);
@@ -670,7 +670,7 @@ void Window::set_title(const string& t) {
 
 Control *Window::get_hover_control(const vec2 &p) {
 	if (dialogs.num > 0)
-		return layout::get_hover_as<Control>(dialogs.back().get(), p);
+		return layout::get_hover_as<Control>(dialogs.back()->outside.get(), p);
 
 	if (header_bar)
 		if (auto h = layout::get_hover_as<Control>(header_bar, p))
