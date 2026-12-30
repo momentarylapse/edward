@@ -29,6 +29,16 @@ void Button::on_click() {
 void Button::enable(bool enabled) {
 	Control::enable(enabled);
 	label.enable(enabled);
+	state = State::DEFAULT;
+	if (has_hover())
+		get_window()->set_cursor(CursorType::Default);
+	if (enabled) {
+		if (has_hover()) {
+			state = State::HOVER;
+			if (label.url)
+				get_window()->set_cursor(CursorType::PointingHand);
+		}
+	}
 }
 
 void Button::on_left_button_down(const vec2&) {

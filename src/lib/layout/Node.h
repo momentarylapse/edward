@@ -62,8 +62,8 @@ public:
 	SizeMode size_mode_x, size_mode_y;
 	vec2 align = vec2(0.5f, 0.5f); // (0,0)=top-left (1,1)=bottom-right
 	vec2 greed_factor = vec2(1, 1); // if expanding... (only compared against direct siblings!)
-	bool visible = true;
-	bool ignore_hover = false;
+	bool visible = true; // branch
+	bool ignore_hover = false; // self
 	rect padding; // space "inside", around children/content
 	rect margin; // space "outside"
 
