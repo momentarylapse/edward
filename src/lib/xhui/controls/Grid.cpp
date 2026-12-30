@@ -58,11 +58,13 @@ Array<const layout::Node*> Grid::_get_children(ChildFilter f) const {
 
 void Grid::set_option(const string& key, const string& value) {
 	if (key == "class") {
+		ignore_hover = false;
 		if (value == "card") {
 			card = true;
 			padding = {7,7,7,7};
 			background = Theme::_default.background_raised();
 			corner_radius = Theme::_default.button_radius;
+			ignore_hover = false;
 		}
 	} else if (key == "background") {
 		background = color::parse(value);

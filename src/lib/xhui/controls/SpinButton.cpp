@@ -139,6 +139,7 @@ void SpinButton::on_mouse_wheel(const vec2& d) {
 	value = clamp(value + (float)n * step, _min, _max);
 	_update_text_from_value();
 	emit_event(event_id::Changed, true);
+	prevent_event_propagation();
 }
 
 

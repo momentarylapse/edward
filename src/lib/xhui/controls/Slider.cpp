@@ -67,6 +67,7 @@ void Slider::on_mouse_wheel(const vec2& d) {
 	value = clamp(value + (d.x - d.y) * 0.05f * (max - min), min, max);
 	request_redraw();
 	emit_event(event_id::Changed, true);
+	prevent_event_propagation();
 }
 
 

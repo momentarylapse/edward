@@ -4,6 +4,7 @@
 #include "Context.h"
 #include "Dialog.h"
 #include "Theme.h"
+#include "TextLayout.h"
 #include "Application.h"
 #include "controls/Control.h"
 #include "controls/HeaderBar.h"
@@ -11,8 +12,7 @@
 #include <lib/base/optional.h>
 #include <lib/os/time.h>
 #include <lib/os/msg.h>
-
-#include "TextLayout.h"
+#include <lib/layout/iter.h>
 
 
 namespace xhui {
@@ -441,8 +441,15 @@ void Window::_on_mouse_leave(const vec2& m) {
 	on_mouse_leave(m);
 }
 void Window::_on_mouse_wheel(const vec2 &d) {
-	if (hover_control)
-		hover_control->on_mouse_wheel(d);
+	allow_event_propagation = true;
+//	if (hover_control)
+//		hover_control->on_mouse_wheel(d);
+	auto ff = [this, d] (layout::Node* n) {
+		auto c = (Control*)n;
+		c->on_mouse_wheel(d);
+		return !allow_event_propagation;
+	};
+	layout::visit_down(top_control.get(), mouse_position(), ff);
 	on_mouse_wheel(d);
 }
 
@@ -654,6 +661,7 @@ Control *Window::get_hover_control(const vec2 &p) {
 	if (header_bar)
 		if (auto h = layout::get_hover_as<Control>(header_bar, p))
 			return h;
+
 	return layout::get_hover_as<Control>(top_control.get(), p);
 }
 
