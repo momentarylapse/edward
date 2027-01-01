@@ -78,12 +78,7 @@ bool ActionManager::_try_merge_into_head(Action *a) {
 	if (history.num < 1)
 		return false;
 
-	auto *aa = dynamic_cast<MergableAction*>(a);
-	auto *bb = dynamic_cast<MergableAction*>(history.back());
-	if (!aa or !bb)
-		return false;
-
-	if (!bb->absorb(aa))
+	if (!history.back()->absorb(a))
 		return false;
 
 	delete a;

@@ -46,7 +46,7 @@ bool Data::redoable() const {
 }
 
 
-void *Data::execute(Action *a) {
+void *Data::execute(xfer<Action> a) {
 	return action_manager->execute(a);
 }
 

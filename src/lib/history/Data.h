@@ -27,7 +27,7 @@ public:
 	virtual void reset() = 0;
 
 	void reset_history();
-	void* execute(Action* a);
+	void* execute(xfer<Action> a);
 	bool undo();
 	bool redo();
 	void begin_action_group(const string& name);

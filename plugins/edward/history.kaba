@@ -1,0 +1,39 @@
+use obs
+use os
+
+
+class Action
+	func extern __init__()
+	func extern virtual __delete__()
+
+	func extern virtual name() -> string
+	func extern virtual allowed(out d: Data) -> bool
+	func extern virtual mut abort(out d: Data)
+	func extern virtual is_trivial() -> bool
+	func extern virtual absorb(previous: Action&) -> bool
+
+	func extern virtual mut execute(out d: Data) -> void*
+	func extern virtual mut undo(out d: Data)
+	func extern virtual mut redo(out d: Data)
+
+
+class extern Data as obs.Node
+	var filename: os.Path
+	var file_time: i32
+	var type: i32 #DataType
+	var out_changed: obs.Source
+	var out_finished_loading: obs.Source
+	var out_before_change: obs.Source
+	var out_after_change: obs.Source
+	func extern mut __init__()
+	func extern virtual mut __delete__()
+	func extern virtual mut reset()
+	func extern mut reset_history()
+	func extern mut begin_action(name: string)
+	func extern mut end_action()
+	func extern mut execute(a: xfer[Action]) -> void*
+	func extern mut undo()
+	func extern mut redo()
+	func extern undoable() -> bool
+	func extern redoable() -> bool
+

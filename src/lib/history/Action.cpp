@@ -24,8 +24,6 @@ string ActionException::where() const {
 
 Action::Action() = default;
 
-Action::~Action() = default;
-
 void* Action::execute_logged(Data* d) {
 #ifdef ACTION_DEBUG
 	msg_write("do " + name());

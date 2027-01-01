@@ -8,14 +8,16 @@
 
 namespace history {
 
-class MergableAction : public Action {
+class MergableAction : public Action {}; // just for easier reading...
+
+/*class MergableAction : public Action {
 public:
 	MergableAction();
 
 	// merge this (later) into previous
 	// AFTER both have been executed!
 	virtual bool absorb(Action* previous) = 0;
-};
+};*/
 
 template<class T>
 class MergableValueAction : public MergableAction {

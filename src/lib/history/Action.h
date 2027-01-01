@@ -25,10 +25,9 @@ public:
 	string where() const;
 };
 
-class Action {
+class Action: public VirtualBase {
 public:
 	Action();
-	virtual ~Action();
 
 	virtual string name() const { return "???"; }
 
@@ -39,6 +38,11 @@ public:
 		undo_logged(d);
 	}
 	virtual bool is_trivial() const {
+		return false;
+	}
+	// merge this (later) into previous
+	// AFTER both have been executed!
+	virtual bool absorb(Action* previous) { // merging
 		return false;
 	}
 

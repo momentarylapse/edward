@@ -6,8 +6,8 @@
 
 namespace history {
 
-MergableAction::MergableAction() {
-}
+/*MergableAction::MergableAction() {
+}*/
 
 }
 
