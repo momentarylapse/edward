@@ -148,13 +148,13 @@ class extern MultilineEdit extends Control
 
 class extern ListView extends Control
 	class ColumnFactory
-		func extern mut set_create(f: string->Control&)
+		func extern mut set_create(f: string->xfer[Control])
 		func extern mut set_set(f: (Control&,string)->void)
 		func extern mut set_select(f: (Control&,bool)->void)
 	func extern selfref column_factory(i: i32) -> ColumnFactory&
 
 
-func extern create_control(type: string, title: string, id: string) -> Control&
+func extern create_control(type: string, title: string, id: string) -> xfer[Control]
 
 
 
@@ -178,6 +178,7 @@ class extern Panel extends Control
 	func extern mut remove_event_handler(uid: i32)
 
 	func extern mut from_source(source: string)
+	func extern mut from_resource(id: string)
 	func extern mut add_control(type: string, title: string, x: i32, y: i32, id: string)
 	func extern mut embed(target: string, x: i32, y: i32, panel: shared[Panel])
 	func extern mut unembed(panel: Panel*)
@@ -207,7 +208,7 @@ class extern Panel extends Control
 	func extern mut redraw(id: string)
 	func extern selfref get_event() -> Event&
 #	func extern mut expand(id: string, row: i32, expand: bool)
-#	func extern mut expand(id: string, expand: bool)
+	func extern mut expand(id: string, expand: bool)
 #	func extern is_expanded(id: string, row: i32 = -1) -> bool
 	func extern selfref get_control(id: string) -> Control*
 	func extern mut open_dialog(dlg: shared![Dialog])-> future[void]
@@ -286,10 +287,12 @@ func extern file_dialog(parent: Panel*, title: string, dir: os.Path, params: str
 #func extern error_box(root: Window*, title: string, text: string) -> future[void]
 func extern color_dialog(parent: Panel*, title: string, col: Color, params: string[]) -> future[Color]
 #func extern create_menu_from_source(source: string, panel: Panel*) -> xfer[Menu]
+func extern create_resource_menu(id: string) -> xfer[Menu]
 #func extern get_key_name(id: i32) -> string
 ## func extern get_key_char(id: i32) -> string
 #func extern open_document(filename: os.Path)
 #func extern make_gui_image(image: image.Image) -> string
+###func extern texture_to_image(t: void&) -> string # ygfx.Texture&   TODO... either split ygfx/yrenderer or ...dummy interface...?
 
 
 class clipboard
