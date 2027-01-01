@@ -4,6 +4,7 @@
 #include <lib/base/error.h>
 #include <lib/base/pointer.h>
 #include <lib/os/path.h>
+#include <lib/obs/Observable.h>
 
 
 struct string;
@@ -26,10 +27,18 @@ namespace yrenderer {
 	class MaterialManager;
 }
 
-class ResourceManager {
+class ResourceManager : public obs::Node<VirtualBase> {
 public:
 	explicit ResourceManager(yrenderer::Context *ctx, const Path& object_dir, const Path& terrain_dir, const Array<Path>& texture_dirs, const Array<Path>& material_dirs, const Array<Path>& shader_dirs);
 	void set_dirs(const Path& object_dir, const Path& terrain_dir, const Array<Path>& texture_dirs, const Array<Path>& material_dirs, const Array<Path>& shader_dirs);
+
+	struct Notification {
+		yrenderer::Material* material;
+		int dummy;
+	};
+
+	obs::xsource<Notification> out_material_edited{this, "material-edited"};
+
 	yrenderer::Context* ctx;
 	yrenderer::MaterialManager* material_manager;
 	ModelManager* model_manager;
@@ -61,11 +70,11 @@ public:
 
 	string describe(const yrenderer::Material* m, bool with_save_state = false) const;
 	string describe(const Terrain* t, bool with_save_state = false) const;
-//	void invalidate(yrenderer::Material* m);
-//	void set_save_state(yrenderer::Material* m);
+	void invalidate(yrenderer::Material* m);
+	void set_save_state(yrenderer::Material* m);
 	bool is_from_file(const yrenderer::Material* m) const;
 	bool is_from_file(const Terrain* t) const;
-//	bool has_changes(const yrenderer::Material* m) const;
+	bool has_changes(const yrenderer::Material* m) const;
 
 	void clear();
 };

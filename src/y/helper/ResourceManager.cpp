@@ -174,6 +174,10 @@ ResourceManager::ResourceManager(yrenderer::Context* _ctx, const Path& object_di
 	template_manager = new TemplateManager(object_dir);
 	terrain_manager = new TerrainManager(terrain_dir);
 	map_dir = terrain_dir;
+
+	material_manager->out_material_edited >> create_data_sink<yrenderer::Material*>([this] (yrenderer::Material* m) {
+		out_material_edited(Notification{.material = m});
+	});
 }
 
 void ResourceManager::set_dirs(const Path &object_dir, const Path &terrain_dir, const Array<Path> &texture_dirs, const Array<Path> &material_dirs, const Array<Path> &shader_dirs) {
@@ -269,6 +273,18 @@ bool ResourceManager::is_from_file(const yrenderer::Material* m) const {
 
 bool ResourceManager::is_from_file(const Terrain* t) const {
 	return terrain_manager->is_from_file(t);
+}
+
+void ResourceManager::invalidate(yrenderer::Material* m) {
+	material_manager->invalidate(m);
+}
+
+void ResourceManager::set_save_state(yrenderer::Material* m) {
+	material_manager->set_save_state(m);
+}
+
+bool ResourceManager::has_changes(const yrenderer::Material* m) const {
+	return material_manager->has_changes(m);
 }
 
 void ResourceManager::clear() {

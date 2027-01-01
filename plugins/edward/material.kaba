@@ -1,5 +1,63 @@
+use .common.*
+use .history.*
+use .session.*
+use yrenderer
+use hui
+use async.*
 
-class shader
+func swap[X](out a: X, out b: X)
+	var t = a
+	a = b
+	b = t
+
+
+let MATERIAL_MAX_TEXTURES = 8
+
+
+class ActionMaterialEdit extends Action
+	var session: Session&
+	var new_value: yrenderer.Material
+	func mut __init__(s: Session&, m: yrenderer.Material)
+		session := s
+		new_value = m
+	func override name() -> string
+		return "edit"
+	func override execute(out d: Data) -> void*
+		var m = &d as DataMaterial&
+		swap(m.material, new_value)
+		session.resource_manager.invalidate(&m.material)
+		return nil
+	func override undo(out d: Data)
+		execute(d)
+	func override absorb(previous: Action&) -> bool
+		if not (*previous is ActionMaterialEdit)
+			return false
+		var p = previous as ActionMaterialEdit&
+		p.new_value = new_value
+		return true
+
+
+class extern DataMaterial extends Data
+	var session: Session&
+	var doc: DocumentSession&
+	var material: yrenderer.Material
+	func extern __init__(doc: void&)
+	func mut edit(m: yrenderer.Material)
+		# TODO
+		execute(new ActionMaterialEdit(session, m))
+#		material = m
+#		out_changed()
+
+
+class MaterialSelectionDialog extends hui.Dialog
+#	var session: Session&
+#	var promise: promise[yrenderer.Material*]
+#	var materials: yrenderer.Material&[]
+#	func __init__(Session* session, const string& title, const Array<yrenderer::Material*>& internal_materials, bool allow_new, bool allow_none);
+#	var static new_material: yrenderer.Material&
+	func extern static ask(session: Session&, title: string, internal_materials: yrenderer.Material&[], allow_new: bool, allow_none: bool) -> future[yrenderer.Material*]
+
+namespace shader
 	enum Type
 		FLOAT
 		INT

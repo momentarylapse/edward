@@ -25,6 +25,7 @@
 #include <lib/profiler/Profiler.h>
 #include <mode_model/data/ModelMesh.h>
 #include <y/world/World.h>
+#include <y/helper/ErrorHandler.h>
 
 
 string AppVersion = "0.5.-1.0";
@@ -170,6 +171,8 @@ void templatify(const Path &filename) {
 namespace os::app {
 int main(const Array<string>& args) {
 	xhui::color_space_shaders = ColorSpace::Linear;
+
+	ErrorHandler::init();
 
 	try {
 		xhui::init(args, "edward");

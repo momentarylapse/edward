@@ -29,7 +29,9 @@
 #include <lib/os/msg.h>
 #include <lib/net/_kaba_export.h>
 #include <lib/profiler/_kaba_export.h>
+#include <lib/yrenderer/_kaba_export.h>
 #include <lib/kaba/dynamic/dynamic.h>
+
 
 namespace edward {
 
@@ -72,6 +74,7 @@ void PluginManager::execute(const Path& filename) {
 void PluginManager::init_edward() {
 	session->kaba_ctx->register_package_init("coding", directory.absolute().canonical() | "coding", &export_package_coding);
 	session->kaba_ctx->register_package_init("hui", directory.absolute().canonical() | "hui@y", &export_package_xhui);
+	session->kaba_ctx->register_package_init("yrenderer", directory.absolute().canonical() | "yrenderer", &export_package_yrenderer);
 	session->kaba_ctx->register_package_init("yengine", directory.absolute().canonical() | "yengine", &::PluginManager::export_kaba_package_yengine);
 
 	session->kaba_ctx->register_package_init("edward", directory.absolute().canonical() | "edward", &export_package_edward);
@@ -162,7 +165,7 @@ void object_set_params(void* o, const kaba::Class* type, const Any& params) {
 }
 
 base::result<SubMode*> PluginManager::create_sub_mode(const string& id, Mode* parent, const Any& params) {
-	RESULT_PROPAGATE_ERROR(c, find_class(directory | "mode" | id + ".kaba", "edward.SubMode"), X);
+	RESULT_PROPAGATE_ERROR(c, find_class(directory | "mode" | id + ".kaba", "session.SubMode"), X);
 	for (auto ff: c->get_constructors())
 		if (ff->num_params == 2) {
 			auto m = (SubMode*)malloc(c->size);
@@ -177,7 +180,7 @@ base::result<SubMode*> PluginManager::create_sub_mode(const string& id, Mode* pa
 }
 
 base::result<Mode*> PluginManager::create_root_mode(const string& id, DocumentSession* doc, const Any& params) {
-	RESULT_PROPAGATE_ERROR(c, find_class(directory | "mode" | id + ".kaba", "edward.Mode"), X);
+	RESULT_PROPAGATE_ERROR(c, find_class(directory | "mode" | id + ".kaba", "session.Mode"), X);
 	for (auto ff: c->get_constructors())
 		if (ff->num_params == 2) {
 			auto m = (Mode*)malloc(c->size);

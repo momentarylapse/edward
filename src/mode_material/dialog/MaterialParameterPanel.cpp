@@ -113,8 +113,8 @@ MaterialParameterPanel::MaterialParameterPanel(Session* s, history::Data* _data,
 		data->execute(new ActionModelEditMaterial(session, material, temp));
 	};
 
-	session->resource_manager->material_manager->out_material_edited >> create_data_sink<yrenderer::Material*>([this] (yrenderer::Material* m) {
-		if (m == material) {
+	session->resource_manager->out_material_edited >> create_data_sink<ResourceManager::Notification>([this] (const ResourceManager::Notification& n) {
+		if (n.material == material) {
 			if (apply_queue_depth == 0) {
 				update_ui();
 			} else {

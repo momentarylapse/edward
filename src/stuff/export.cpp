@@ -3,15 +3,8 @@
 #include <lib/kaba/Context.h>
 #include <lib/kaba/lib/extern.h>
 #include <lib/kaba/lib/future.h>
-#include <lib/polymesh/Mesh.h>
-#include <lib/polymesh/create/Ball.h>
-#include <lib/polymesh/create/Cube.h>
-#include <lib/polymesh/create/Plane.h>
-#include <lib/polymesh/create/Platonic.h>
-#include <lib/polymesh/create/Sphere.h>
-#include <lib/polymesh/create/Teapot.h>
-#include <lib/polymesh/create/Torus.h>
-#include <lib/polymesh/create/TorusKnot.h>
+#include <lib/history/_kaba_export.h>
+#include <lib/xhui/xhui.h>
 #include <mode_material/ModeMaterial.h>
 #include <mode_model/ModeModel.h>
 #include <mode_model/mesh/processing/MeshRandomSurfacePoints.h>
@@ -25,6 +18,10 @@
 #include <view/dialogs/CommonDialogs.h>
 #include <view/multiview/MultiView.h>
 #include <view/multiview/ViewPort.h>
+
+#include <mode_material/dialog/MaterialSelectionDialog.h>
+#include <view/MaterialPreviewManager.h>
+#include <view/multiview/MultiViewPanel.h>
 
 
 namespace edward {
@@ -41,62 +38,22 @@ public:
 };
 
 void link_mesh(kaba::IExporter* ext) {
-	// TODO use polymesh instead
-
-	ext->declare_class_size("Mesh.Vertex", sizeof(polymesh::Vertex));
-	ext->declare_class_element("Mesh.Vertex.normal_mode", &polymesh::Vertex::normal_mode);
-	ext->declare_class_element("Mesh.Vertex.bone_index", &polymesh::Vertex::bone_index);
-	ext->declare_class_element("Mesh.Vertex.normal_dirty", &polymesh::Vertex::normal_dirty);
-	ext->declare_class_element("Mesh.Vertex.ref_count", &polymesh::Vertex::ref_count);
-
-	ext->declare_class_size("Mesh.Polygon.Side", sizeof(polymesh::PolygonSide));
-	ext->declare_class_element("Mesh.Polygon.Side.vertex", &polymesh::PolygonSide::vertex);
-	//	ext->declare_class_element("Mesh.Polygon.Side.edge", &polymesh::PolygonSide::edge);
-	//	ext->declare_class_element("Mesh.Polygon.Side.edge_direction", &polymesh::PolygonSide::edge_direction);
-	ext->declare_class_element("Mesh.Polygon.Side.skin_vertex", &polymesh::PolygonSide::uv);
-	ext->declare_class_element("Mesh.Polygon.Side.normal_index", &polymesh::PolygonSide::normal_index);
-	ext->declare_class_element("Mesh.Polygon.Side.normal", &polymesh::PolygonSide::normal);
-	ext->declare_class_element("Mesh.Polygon.Side.triangulation", &polymesh::PolygonSide::triangulation);
-
-	ext->declare_class_size("Mesh.Polygon", sizeof(polymesh::Polygon));
-	ext->declare_class_element("Mesh.Polygon.side", &polymesh::Polygon::side);
-	ext->declare_class_element("Mesh.Polygon.temp_normal", &polymesh::Polygon::temp_normal);
-	ext->declare_class_element("Mesh.Polygon.normal_dirty", &polymesh::Polygon::normal_dirty);
-	ext->declare_class_element("Mesh.Polygon.triangulation_dirty", &polymesh::Polygon::triangulation_dirty);
-	ext->declare_class_element("Mesh.Polygon.material", &polymesh::Polygon::material);
-
-	ext->declare_class_size("Mesh", sizeof(polymesh::Mesh));
-	ext->link_class_func("Mesh.__init__", &kaba::generic_init<polymesh::Mesh>);
-	ext->link_class_func("Mesh.__delete__", &kaba::generic_delete<polymesh::Mesh>);
-	ext->link_class_func("Mesh.__assign__", &kaba::generic_assign<polymesh::Mesh>);
-	ext->link_class_func("Mesh.add", &polymesh::Mesh::add);
-	ext->link_class_func("Mesh.transform", &polymesh::Mesh::transform);
-	ext->link_class_func("Mesh.invert", &polymesh::Mesh::invert);
-	ext->declare_class_element("Mesh.vertices", &polymesh::Mesh::vertices);
-	ext->declare_class_element("Mesh.polygons", &polymesh::Mesh::polygons);
-	//	ext->declare_class_element("Mesh.edges", &polymesh::PolygonMesh::edges);
-	ext->declare_class_element("Mesh.spheres", &polymesh::Mesh::spheres);
-	ext->declare_class_element("Mesh.cylinders", &polymesh::Mesh::cylinders);
-
-	ext->link("Mesh.create_ball", (void*)&polymesh::create_ball);
-	ext->link("Mesh.create_cube", (void*)&polymesh::create_cube);
-	ext->link("Mesh.create_sphere", (void*)&polymesh::create_sphere);
-	//ext->link_class_func("Geometry.Cylinder.__init__", &GeometryCylinder::__init__);
-	//ext->link_class_func("Geometry.CylinderComplex.__init__", &GeometryCylinder::__init2__);
-	ext->link("Mesh.create_torus", (void*)&polymesh::create_torus);
-	ext->link("Mesh.create_torus_knot", (void*)&polymesh::create_torus_knot);
-	ext->link("Mesh.create_plane", (void*)&polymesh::create_plane);
-	ext->link("Mesh.create_platonic", (void*)&polymesh::create_platonic);
-	ext->link("Mesh.create_teapot", (void*)&polymesh::create_teapot);
-//	ext->link("Geometry.subtract", (void*)&GeometrySubtract);
-//	ext->link("Geometry.and", (void*)&GeometryAnd);
-
 	ext->link("mesh_surface_points", (void*)&mesh_surface_points);
 }
 
 void link_material(kaba::IExporter* ext) {
+	ext->declare_class_size("DataMaterial", sizeof(DataMaterial));
+	ext->declare_class_element("DataMaterial.doc", &DataMaterial::doc);
+	ext->declare_class_element("DataMaterial.session", &DataMaterial::session);
+	ext->declare_class_element("DataMaterial.material", &DataMaterial::material);
+	ext->link_class_func("DataMaterial.__init__", &kaba::generic_init_ext<DataMaterial, DocumentSession*>);
+
+
 	ext->declare_class_size("ModeMaterial", sizeof(ModeMaterial));
 	ext->declare_class_element("ModeMaterial.data", &ModeMaterial::data);
+
+
+	ext->link_func("MaterialSelectionDialog.ask", &MaterialSelectionDialog::ask);
 
 #if 0
 	ShaderNode node("");
@@ -284,6 +241,7 @@ void link_multiview(kaba::IExporter* ext) {
 	ext->declare_class_element("MultiView.ViewPort.ang", &ViewPort::ang);
 	ext->declare_class_element("MultiView.ViewPort.radius", &ViewPort::radius);
 	ext->declare_class_element("MultiView.ViewPort.out_changed", &ViewPort::out_changed);
+	ext->link_class_func("MultiView.ViewPort.suggest_for_box", &ViewPort::suggest_for_box);
 
 
 	ext->declare_class_size("MultiView.SingleData", sizeof(multiview::SingleData));
@@ -291,18 +249,45 @@ void link_multiview(kaba::IExporter* ext) {
 	ext->declare_class_element("MultiView.SingleData.view_stage", &multiview::SingleData::view_stage);
 	ext->declare_class_element("MultiView.SingleData.is_special", &multiview::SingleData::is_special);
 
+	ext->declare_enum("MultiView.LightMode.FIXED", MultiView::LightMode::Fixed);
+	ext->declare_enum("MultiView.LightMode.FOLLOW_CAMERA", MultiView::LightMode::FollowCamera);
 
+	ext->declare_class_size("MultiView.Window", sizeof(MultiViewWindow));
+	ext->declare_class_element("MultiViewWindow.multi_view", &MultiViewWindow::multi_view);
+	ext->link_class_func("MultiView.Window.rvd", &MultiViewWindow::rvd);
+	ext->link_class_func("MultiView.Window.project", &MultiViewWindow::project);
+	ext->link_class_func("MultiView.Window.unproject:MultiView.Window:math.vec2:math.vec3", (vec3(MultiViewWindow::*)(const vec2&, const vec3&) const)&MultiViewWindow::unproject);
+	ext->link_class_func("MultiView.Window.unproject:MultiView.Window:math.vec2:f32", (vec3(MultiViewWindow::*)(const vec2&, float) const)&MultiViewWindow::unproject);
+	ext->link_class_func("MultiView.Window.grid_hover_point", &MultiViewWindow::grid_hover_point);
+	ext->link_class_func("MultiView.Window.direction", &MultiViewWindow::direction);
+	ext->link_class_func("MultiView.Window.view_pos", &MultiViewWindow::view_pos);
+	ext->link_class_func("MultiView.Window.view_ang", &MultiViewWindow::view_ang);
+	ext->link_class_func("MultiView.Window.linear_projection", &MultiViewWindow::linear_projection);
+
+
+	ext->declare_class_size("MultiView", sizeof(MultiView));
+	ext->declare_class_element("MultiView.session", &MultiView::session);
 	ext->declare_class_element("MultiView.hover", &MultiView::hover);
 	ext->declare_class_element("MultiView.cam", &MultiView::view_port);
 	ext->declare_class_element("MultiView.view_port", &MultiView::view_port);
+	ext->declare_class_element("MultiView.window", &MultiView::window);
 	ext->declare_class_element("MultiView.active_window", &MultiView::active_window);
 	ext->declare_class_element("MultiView.hover_window", &MultiView::hover_window);
+	ext->declare_class_element("MultiView.light_mode", &MultiView::light_mode);
+	ext->declare_class_element("MultiView.default_light", &MultiView::default_light);
+	ext->declare_class_element("MultiView.lights", &MultiView::lights);
+	ext->link_class_func("MultiView.__init__", &kaba::generic_init_ext<MultiView, DocumentSession*>);
 	ext->link_class_func("MultiView.set_allow_action", &MultiView::set_allow_action);
 	ext->link_class_func("MultiView.set_allow_select", &MultiView::set_allow_select);
 	ext->link_class_func("MultiView.set_f_hover", &MultiViewWrapper::set_f_hover);
 	ext->link_class_func("MultiView.set_f_select", &MultiViewWrapper::set_f_select);
 	ext->link_class_func("MultiView.set_f_make_selection_consistent", &MultiViewWrapper::set_f_make_selection_consistent);
 	ext->link_class_func("MultiView.set_f_get_selection_box", &MultiViewWrapper::set_f_get_selection_box);
+
+
+	ext->declare_class_size("MultiViewPanel", sizeof(MultiViewPanel));
+	ext->declare_class_element("MultiViewPanel.multi_view", &MultiViewPanel::multi_view);
+	ext->link_class_func("MultiViewPanel.__init__", &kaba::generic_init_ext<MultiViewPanel, DocumentSession*, MultiView*>);
 }
 
 void link_mode(kaba::IExporter* ext) {
@@ -374,41 +359,36 @@ void link_mode(kaba::IExporter* ext) {
 }
 
 void link_common(kaba::IExporter* ext) {
-	{
-		class XX: public history::Data {
-		public:
-			XX() : Data(0) {}
-			void reset() override {}
-		};
-		XX data;
-		ext->declare_class_size("Data", sizeof(history::Data));
-		ext->declare_class_element("Data.filename", &history::Data::filename);
-		ext->declare_class_element("Data.file_time", &history::Data::file_time);
-		ext->declare_class_element("Data.type", &history::Data::type);
-		ext->declare_class_element("Data.out_changed", &history::Data::out_changed);
-		ext->link_class_func("Data.__init__", &kaba::generic_init<XX>);
-		ext->link_class_func("Data.begin_action", &history::Data::begin_action_group);
-		ext->link_class_func("Data.end_action", &history::Data::end_action_group);
-		ext->link_class_func("Data.undo", &history::Data::undo);
-		ext->link_class_func("Data.redo", &history::Data::redo);
-		ext->link_class_func("Data.undoable", &history::Data::undoable);
-		ext->link_class_func("Data.redoable", &history::Data::redoable);
-		ext->link_class_func("Data.reset_history", &history::Data::reset_history);
-		ext->link_virtual("Data.__delete__", &kaba::generic_virtual<XX>::__delete__, &data);
-		ext->link_virtual("Data.reset", &XX::reset, &data);
-	}
-
 
 
 	ext->declare_class_size("DrawingHelper", sizeof(DrawingHelper));
+	ext->link("DrawingHelper.COLOR_X", (void*)&DrawingHelper::COLOR_X);
+	ext->declare_class_element("DrawingHelper.material_shadow", &DrawingHelper::material_shadow);
+	ext->link_func("DrawingHelper.clear", &DrawingHelper::clear);
+	ext->link_class_func("DrawingHelper.draw_mesh", &DrawingHelper::draw_mesh);
 
 
 	ext->declare_class_size("ResourceManager", sizeof(ResourceManager));
+	ext->declare_class_element("ResourceManager.out_material_edited", &ResourceManager::out_material_edited);
+	ext->declare_class_element("ResourceManager.material_manager", &ResourceManager::material_manager);
+	ext->declare_class_element("ResourceManager.map_dir", &ResourceManager::map_dir);
+	ext->link_class_func("ResourceManager.create_material", &ResourceManager::create_material);
+	ext->link_class_func("ResourceManager.load_texture_or_white", &ResourceManager::load_texture_or_white);
 	ext->link_class_func("ResourceManager.is_from_file:ResourceManager:Terrain*", (bool(ResourceManager::*)(const Terrain*) const)&ResourceManager::is_from_file);
 	ext->link_class_func("ResourceManager.is_from_file:ResourceManager:Material*", (bool(ResourceManager::*)(const yrenderer::Material*) const)&ResourceManager::is_from_file);
 	ext->link_class_func("ResourceManager.filename:ResourceManager:Terrain*", (Path(ResourceManager::*)(const Terrain*) const)&ResourceManager::filename);
 	ext->link_class_func("ResourceManager.filename:ResourceManager:Material*", (Path(ResourceManager::*)(const yrenderer::Material*) const)&ResourceManager::filename);
+	ext->link_class_func("ResourceManager.filename:ResourceManager:Texture*", (Path(ResourceManager::*)(const ygfx::Texture*) const)&ResourceManager::filename);
+	ext->link_class_func("ResourceManager.describe:ResourceManager:Material*:bool", (string(ResourceManager::*)(const yrenderer::Material*, bool) const)&ResourceManager::describe);
+	ext->link_class_func("ResourceManager.has_changes:ResourceManager:Material*", (bool(ResourceManager::*)(const yrenderer::Material*) const)&ResourceManager::has_changes);
+	ext->link_class_func("ResourceManager.invalidate:ResourceManager:Material*", (void(ResourceManager::*)(const yrenderer::Material*) const)&ResourceManager::invalidate);
+	ext->link_class_func("ResourceManager.set_save_state:ResourceManager:Material*", (void(ResourceManager::*)(const yrenderer::Material*) const)&ResourceManager::set_save_state);
 
+
+	ext->declare_class_size("MaterialPreviewManager", sizeof(MaterialPreviewManager));
+	ext->link_class_func("MaterialPreviewManager.get", &MaterialPreviewManager::get);
+
+	ext->link_func("texture_to_image", &xhui::texture_to_image);
 
 	ext->declare_enum("DataType.WORLD", FD_WORLD);
 	ext->declare_enum("DataType.MATERIAL", FD_MATERIAL);
@@ -447,8 +427,10 @@ void link_session(kaba::IExporter* ext) {
 	ext->declare_class_element("Session.out_errors_clear", &Session::out_errors_clear);
 	ext->declare_class_element("Session.out_error_found", &Session::out_error_found);
 	ext->declare_class_element("Session.ctx", &Session::ctx);
+	ext->declare_class_element("Session.resource_manager", &Session::resource_manager);
 	ext->declare_class_element("Session.drawing_helper", &Session::drawing_helper);
 	ext->declare_class_element("Session.line_helper", &Session::line_helper);
+	ext->declare_class_element("Session.material_preview_manager", &Session::material_preview_manager);
 	ext->declare_class_element("Session.storage", &Session::storage);
 	ext->declare_class_element("Session.coding_session", &Session::coding_session);
 	ext->declare_class_element("Session.win", &Session::win);
@@ -479,12 +461,14 @@ void PluginManager::export_package_edward(kaba::IExporter* ext) {
 	ext->package_info("edward", "0.1");
 	//GlobalMainWin = ed;
 
+	_export_package_history_internal(ext);
 	link_common(ext);
 	link_mode(ext);
 	link_session(ext);
 	link_multiview(ext);
 	link_mesh(ext);
 	link_model(ext);
+	link_material(ext);
 	link_world(ext);
 
 	ext->link_class_func("future[f32].__delete__", &kaba::generic_delete<base::future<float>>);
@@ -496,6 +480,9 @@ void PluginManager::export_package_edward(kaba::IExporter* ext) {
 	ext->link_class_func("future[ComplexPath].__delete__", &kaba::generic_delete<base::future<ComplexPath>>);
 	ext->link_class_func("future[ComplexPath].then", &kaba::KabaFuture<ComplexPath>::kaba_then);
 	ext->link_class_func("future[ComplexPath].then_or_fail", &kaba::KabaFuture<ComplexPath>::kaba_then_or_fail);
+	ext->link_class_func("future[Material*].__delete__", &kaba::generic_delete<base::future<yrenderer::Material*>>);
+	ext->link_class_func("future[Material*].then", &kaba::KabaFuture<yrenderer::Material*>::kaba_then);
+	ext->link_class_func("future[Material*].then_or_fail", &kaba::KabaFuture<yrenderer::Material*>::kaba_then_or_fail);
 }
 
 

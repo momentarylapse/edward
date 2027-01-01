@@ -1,0 +1,173 @@
+use .common.*
+use .history.*
+use .multiview.*
+use coding
+use obs
+use os
+use hui
+use yrenderer
+use yengine
+use image.Painter
+use async.*
+
+
+class extern Mode as obs.Node
+	func extern mut __init__(doc: DocumentSession&)
+	func extern virtual mut __delete__()
+
+	var out_redraw: obs.Source
+
+	# this or a child
+	func virtual extern mut on_enter_rec()
+	func virtual extern mut on_connect_events_rec()
+	func virtual extern mut on_leave_rec()
+
+	# this exactly
+	func virtual extern mut on_enter()
+	func virtual extern mut on_connect_events()
+	func virtual extern mut on_leave()
+
+	func virtual extern mut on_command(id: string)
+	#func virtual extern mut on_set_menu()
+	func virtual extern mut on_update_menu()
+
+	func virtual extern mut on_mouse_move(m: vec2, d: vec2)
+	func virtual extern mut on_mouse_leave(m: vec2)
+	func virtual extern mut on_left_button_down(m: vec2)
+	func virtual extern mut on_left_button_up(m: vec2)
+	func virtual extern mut on_key_down(key: i32)
+	func virtual extern mut on_prepare_scene(p: yrenderer.RenderParams)
+	func virtual extern mut on_draw_background(p: yrenderer.RenderParams, out rvd: yrenderer.RenderViewData)
+	func virtual extern mut on_draw_win(p: yrenderer.RenderParams, out win: MultiView.Window)
+	func virtual extern mut on_draw_shadow(p: yrenderer.RenderParams, out rvd: yrenderer.RenderViewData)
+	func virtual extern mut on_draw_post(out p: Painter)
+	func virtual extern get_parent() -> Mode*
+#	func extern get_root() -> Mode*
+	func extern is_ancestor_of(m: Mode&) -> bool
+
+ 	func extern draw_info(out p: Painter, msg: string)
+
+	var menu_id: string
+	var toolbar_id: string
+
+	var doc: DocumentSession&
+	var session: Session&
+	var multi_view: MultiView*
+	var data: Data& # override!
+
+	func virtual extern get_filename() -> os.Path
+	func virtual extern is_save_state() -> bool
+	func virtual extern is_undoable() -> bool
+	func virtual extern is_redoable() -> bool
+
+	var dialog: shared[hui.Panel]
+#	hui::Panel* overlay_panel = nullptr;
+	func extern set_overlay_panel(p: shared[hui.Panel])
+
+#	hui::Panel* side_panel = nullptr;
+	func extern set_side_panel(p: shared[hui.Panel])
+
+
+class extern SubMode extends Mode
+	var parent: Mode* # override!
+
+	func extern mut __init__(parent: Mode&)
+
+	func override extern on_command(id: string)
+	func override extern on_update_menu()
+	func override extern on_connect_events_rec()
+
+	func override extern on_prepare_scene(p: yrenderer.RenderParams)
+	func override extern on_draw_background(p: yrenderer.RenderParams, out rvd: yrenderer.RenderViewData)
+	func override extern on_draw_win(p: yrenderer.RenderParams, out win: MultiView.Window)
+	func override extern on_draw_shadow(p: yrenderer.RenderParams, out rvd: yrenderer.RenderViewData)
+
+	func override extern get_parent() -> Mode*
+
+	func extern request_mode_end()
+
+
+# TODO move to yengine
+class extern ResourceManager as obs.Node
+	struct Notification # obs can only handle call-by-reference :(
+		var material: yrenderer.Material&
+		var dummy: i32
+	var out_material_edited: obs.XSource[Notification]
+	var map_dir: os.Path
+	var material_manager: yrenderer.MaterialManager&
+	func extern mut load_texture_or_white(p: os.Path) -> shared![yrenderer.Texture]
+	func extern is_from_file(t: yengine.Terrain*) -> bool
+	func extern is_from_file(t: yrenderer.Material*) -> bool
+	func extern filename(t: yengine.Terrain*) -> os.Path
+	func extern filename(t: yrenderer.Material*) -> os.Path
+	func extern filename(t: yrenderer.Texture*) -> os.Path
+	func extern create_material() -> yrenderer.Material&
+	func extern describe(m: yrenderer.Material*, with_save_state=false) -> string
+	func extern has_changes(m: yrenderer.Material*) -> bool
+	func extern invalidate(m: yrenderer.Material*)
+	func extern set_save_state(m: yrenderer.Material*)
+
+
+class extern DrawingHelper
+#	let COLOR_X = Color(0.9, 0.6, 0.1, 1).srgb_to_linear()
+#	let COLOR_X = Color.WHITE
+	var extern static COLOR_X: Color
+	let LINE_THIN = 2.0
+	var material_shadow: yrenderer.Material&
+	func extern static clear(out params: yrenderer.RenderParams, c: Color)
+	func extern draw_mesh(out params: yrenderer.RenderParams, out rvd: yrenderer.RenderViewData, matrix: mat4, vb: yrenderer.VertexBuffer&, material: yrenderer.Material*, pass_no=0, vertex_module="default")
+
+
+struct extern ComplexPath
+	var complete: os.Path
+	var relative: os.Path
+	var simple: os.Path #/relative_no_extension
+	var type: DataType
+
+
+class extern Storage
+	func extern load(filename: os.Path, data: Data&, deep=true) -> bool
+	func extern save(filename: os.Path, data: Data&) -> bool
+
+	func extern auto_save(data: Data&) -> future[void]
+	func extern open(data: Data&) -> future[void]
+	func extern save_as(data: Data&) -> future[void]
+	func extern file_dialog(type: DataType, save: bool, force_in_root_dir=true) -> future[ComplexPath]
+
+
+class MaterialPreviewManager as obs.Node
+	func extern mut get(material: yrenderer.Material*) -> string
+
+
+class extern override Session
+	var out_errors_clear: obs.Source
+	var out_error_found: obs.XSource[coding.File.Error]
+	var ctx: yrenderer.Context&
+	var resource_manager: ResourceManager&
+	var drawing_helper: DrawingHelper&
+	var line_helper: yrenderer.LineHelper&
+	var material_preview_manager: MaterialPreviewManager&
+	var storage: Storage&
+	var coding_session: owned![coding.Session]
+	var win: hui.Window&
+	var cur_doc: DocumentSession&
+
+	func extern mut load_project(dir: os.Path)
+	func extern static guess_root_directory(filename: os.Path) -> os.Path
+	func extern mut universal_new(type: DataType) -> DocumentSession*
+	func extern mut universal_open(type: DataType)
+	func extern mut universal_edit(filename: os.Path, relative: bool, offset=0) -> DocumentSession*
+
+	func extern info(message: string)
+	func extern warning(message: string)
+	func extern error(message: string)
+
+
+
+class extern override DocumentSession
+	var session: Session&
+	var cur_mode: Mode&
+	func extern mut set_mode(mode: Mode&)
+	func extern mut set_document_panel(panel: shared[hui.Panel])
+	func extern mut event(id: string, f: void->void)
+

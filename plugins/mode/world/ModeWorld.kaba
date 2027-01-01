@@ -3,5 +3,5 @@ use edward.*
 
 class ModeWorld extends Mode
 	var override data: DataWorld&
-	func extern get_hover(win: MultiViewWindow, m: vec2) -> Hover?
-	func extern get_hover_terrains(win: MultiViewWindow, m: vec2) -> Hover?
+	func extern get_hover(win: MultiView.Window, m: vec2) -> Hover?
+	func extern get_hover_terrains(win: MultiView.Window, m: vec2) -> Hover?

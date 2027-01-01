@@ -187,9 +187,9 @@ class ModeEditTerrain extends SubMode
 	#	data.unsubscribe(&self)
 
 
-	#func get_hover(ccc: (MultiViewWindow&,vec2)) -> Hover?
+	#func get_hover(ccc: (MultiView.Window&,vec2)) -> Hover?
 	#	return parent!.get_hover_terrains(ccc[0], ccc[1])
-	func get_hover(win: MultiViewWindow, m: vec2) -> Hover?
+	func get_hover(win: MultiView.Window, m: vec2) -> Hover?
 		return parent!.get_hover_terrains(win, m)
 
 
@@ -250,7 +250,7 @@ class ModeEditTerrain extends SubMode
 		t.changed = true
 
 
-	func override on_draw_win(params: yrenderer.RenderParams, out win: MultiViewWindow)
+	func override on_draw_win(params: yrenderer.RenderParams, out win: MultiView.Window)
 		parent!.on_draw_win(params, win)
 
 		for t in terrain(),  h in multi_view!.hover

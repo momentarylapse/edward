@@ -1,3 +1,11 @@
+
+func find[X](list: X[], x: X) -> i32
+	for i=>y in list
+		if y == x
+			return i
+	return -1
+
+
 # b = q*a
 func rot_onto(a: vec3, b: vec3) -> Quaternion
 	var n = vec3.cross(a, b)
@@ -6,6 +14,15 @@ func rot_onto(a: vec3, b: vec3) -> Quaternion
 	var e2 = vec3.cross(e1, n)
 	let ang = atan2(vec3.dot(b, e2), vec3.dot(b, e1))
 	return Quaternion(n, ang).bar()
+
+
+func VecLineNearestPoint(p: vec3, l1: vec3, l2: vec3) -> vec3
+	let n = (l2 - l1).normalized()
+	var np: vec3
+	let pl = Plane.from_point_normal(p, n)
+	pl.intersect_line(l1, l2, np)
+	return np
+
 
 func __main()
 	var qq = Quaternion(vec3(0.2, 0.5, -0.4))

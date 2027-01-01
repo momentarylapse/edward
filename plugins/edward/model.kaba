@@ -2,6 +2,7 @@ use os
 use gl
 use polymesh
 use .common.*
+use .history.*
 use .multiview.*
 
 
@@ -20,48 +21,7 @@ class y
 	class Model
 
 
-struct Edge extends MultiView.SingleData
-	#int NormalMode;
-	var vertex: i32[2]
-	var ref_count: i32
-	var triangle, side: i32[2]
-	var is_round: bool
-	var weight: f32
-
-	# constraints:
-	#  Vertex[0] = surf.Triangle[Triangle[0]].Vertex[Side[0]]
-	#  Vertex[1] = surf.Triangle[Triangle[0]].Vertex[(Side[0] + 1) % 3]
-	#  same for Triangle/Side[1] but Vertex[0 <-> 1]
-
 struct Mesh extends polymesh.Mesh
-
-#	var balls: Ball[]
-#	var edge: Edge[]
-#	var is_closed: bool
-
-##	func extern static subtract(a: Geometry, b: Geometry, out _out: Geometry) -> int
-##	func extern static and(a: Geometry, b: Geometry, out _out: Geometry) -> int
-
-	enum EndMode
-		OPEN
-		FLAT
-		ROUND
-		LOOP
-
-	func static extern create_ball(pos: vec3, radius: f32, num_x: i32, num_y: i32) -> Mesh
-	func static extern create_cube(box: Box, slices: ivec3) -> Mesh
-#
-#	class Cylinder extends Geometry
-#		func extern __init__(pos1: vec3, pos2: vec3, radius: float, rings: int, edges: int, end_mode: EndMode)
-#
-#	class CylinderComplex extends Geometry
-#		func extern __init__(pos: vec3[], radius: float[], rings: int, edges: int, end_mode: EndMode)
-
-	func static extern create_sphere(pos: vec3, radius: f32, num: i32) -> Mesh
-	func static extern create_torus(pos: vec3, axis: vec3, radius1: f32, radius2: f32, num_x: i32, num_y: i32) -> Mesh
-	func static extern create_torus_knot(pos: vec3, axis: vec3, radius1: f32, radius2: f32, radius3: f32, turns: i32, twists: i32, rings: i32, edges: i32) -> Mesh
-	func static extern create_plane(r: Rect, slices: ivec2) -> Mesh
-	func static extern create_platonic(pos: vec3, radius: f32, type: i32) -> Mesh
 
 
 struct SurfacePoint

@@ -1,7 +1,9 @@
 use obs
+use hui
+use yrenderer
 use .common.*
 
-class extern MultiViewWindow
+#class extern MultiViewWindow
 
 enum extern MultiViewType
 	MODEL_SURFACE
@@ -65,14 +67,29 @@ class extern MultiView
 ##		func extern end_action(set: bool)
 		var pos: vec3
 
-	class Window
-		var local_ang: Quaternion
+	enum extern LightMode
+		FIXED
+		FOLLOW_CAMERA
+
+	class extern Window
+		#var local_ang: Quaternion
+		var multi_view: MultiView&
+		func extern project(v: vec3) -> vec3
+		func extern unproject(v: vec2, zref: vec3) -> vec3
+		func extern unproject(v: vec2, z: f32) -> vec3
+		func extern grid_hover_point(m: vec2) -> vec3?
+		func extern direction() -> vec3
+		func extern view_pos() -> vec3
+		func extern view_ang() -> Quaternion
+		func extern linear_projection(p: vec3) -> mat3
+		func extern selfref rvd() -> yrenderer.RenderViewData&
 
 	class extern ViewPort as obs.Node
 		var pos: vec3
 		var ang: Quaternion
 		var radius: f32
 		var out_changed: obs.Source
+		func extern mut suggest_for_box(box: Box)
 
 	# "des Pudels Kern", don't change!!!!!!!
 	struct SingleData
@@ -80,6 +97,7 @@ class extern MultiView
 		var is_selected, m_delta, m_old, is_special: bool
 		var pos: vec3
 
+	func extern mut __init__(doc: void&) # DocumentSession&
 
 	#extern void on_mouse_move()
 	#extern void set_mouse_action(string name, int type, bool locked) #"ActionModelAnimationTransformBones", mouse_action, false);
@@ -89,18 +107,28 @@ class extern MultiView
 	var view_port: MultiView.ViewPort
 	var cam: MultiView.ViewPort
 
-	var active_window: MultiViewWindow*
-	var hover_window: MultiViewWindow*
+	var session: Session&
+	var window: owned![Window]
+	var active_window: Window*
+	var hover_window: Window*
 	var hover: Hover?
 ##	func extern cam_move(dpos: vec3)
 ##	func extern cam_rotate(dq: quaternion, cam_center: bool)
 ##	func extern cam_zoom(factor: float, mouse_rel: bool)
+	var light_mode: LightMode
+	var default_light: yrenderer.YLight&
+	var lights: yrenderer.YLight&[]
 
 	func extern mut set_allow_select(s: bool)
 	func extern mut set_allow_action(a: bool)
-	func extern mut set_f_hover(f: (MultiViewWindow,vec2)->Hover?)
-	func extern mut set_f_select(f: (MultiViewWindow,Rect)->Selection)
+	func extern mut set_f_hover(f: (Window,vec2)->Hover?)
+	func extern mut set_f_select(f: (Window,Rect)->Selection)
 	func extern mut set_f_make_selection_consistent(f: Selection&->void)
 	func extern mut set_f_get_selection_box(f: Selection->Box?)
+
+
+class extern MultiViewPanel extends hui.Panel
+	var multi_view: MultiView&
+	func extern mut __init__(doc: void&, mv: xfer[MultiView])
 
 
