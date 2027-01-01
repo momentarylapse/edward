@@ -209,6 +209,7 @@ void _export_package_yrenderer_internal(kaba::IExporter* ext) {
 	ext->declare_class_element("Material.Pass.mode", &Material::RenderPassData::mode);
 	ext->declare_class_element("Material.Pass.source", &Material::RenderPassData::source);
 	ext->declare_class_element("Material.Pass.destination", &Material::RenderPassData::destination);
+	ext->link_class_func("Material.Pass.__assign__", &kaba::generic_assign<Material::RenderPassData>);
 
 	ext->declare_class_size("Material.Friction", sizeof(Material::Friction));
 	ext->declare_class_element("Material.Friction.sliding", &Material::Friction::sliding);
@@ -219,8 +220,11 @@ void _export_package_yrenderer_internal(kaba::IExporter* ext) {
 	ext->declare_class_size("Material", sizeof(Material));
 	ext->link_class_func("Material.__init__", &kaba::generic_init<Material>);
 	ext->link_class_func("Material.__delete__", &kaba::generic_delete<Material>);
+	ext->link_class_func("Material.__assign__", &kaba::generic_assign<Material>);
+	ext->declare_class_element("Material.parent", &Material::parent);
 	ext->declare_class_element("Material.textures", &Material::textures);
 	ext->declare_class_element("Material.pass0", &Material::pass0);
+	ext->declare_class_element("Material.num_passes", &Material::num_passes);
 	ext->declare_class_element("Material.albedo", &Material::albedo);
 	ext->declare_class_element("Material.roughness", &Material::roughness);
 	ext->declare_class_element("Material.metal", &Material::metal);
@@ -228,9 +232,13 @@ void _export_package_yrenderer_internal(kaba::IExporter* ext) {
 	ext->declare_class_element("Material.cast_shadow", &Material::cast_shadow);
 	ext->declare_class_element("Material.friction", &Material::friction);
 	ext->declare_class_element("Material.shader_data", &Material::shader_data);
+	ext->link_class_func("Material.get_pass", (Material::RenderPassData&(Material::*)(int))&Material::pass);
+	ext->link_class_func("Material.set_num_passes", &Material::set_num_passes);
+	ext->link_class_func("Material.derive_from", &Material::derive_from);
 
 	{
 		ext->declare_class_size("YLight", sizeof(Light));
+		ext->declare_class_element("YLight.type", &Light::type);
 		ext->declare_class_element("YLight.pos", &Light::pos);
 		ext->declare_class_element("YLight.ang", &Light::_ang);
 		ext->declare_class_element("YLight.color", &Light::col);
@@ -248,6 +256,12 @@ void _export_package_yrenderer_internal(kaba::IExporter* ext) {
 		ext->link_class_func("YLight.init", &Light::init);
 		ext->link_class_func("YLight.suggest_shadow_projection", &Light::suggest_shadow_projection);
 	}
+
+	ext->declare_enum("LightType.DIRECTIONAL", LightType::DIRECTIONAL);
+	ext->declare_enum("LightType.POINT", LightType::POINT);
+	ext->declare_enum("LightType.CONE", LightType::CONE);
+	ext->declare_enum("LightType.AMBIENT", LightType::AMBIENT);
+
 
 	ext->link_func("api", &get_api);
 
@@ -277,6 +291,9 @@ void _export_package_yrenderer_internal(kaba::IExporter* ext) {
 	ext->declare_enum("TransparencyMode.FUNCTIONS", TransparencyMode::FUNCTIONS);
 	ext->declare_enum("TransparencyMode.COLOR_KEY_HARD", TransparencyMode::COLOR_KEY_HARD);
 	ext->declare_enum("TransparencyMode.COLOR_KEY_SMOOTH", TransparencyMode::COLOR_KEY_SMOOTH);
+
+	ext->declare_enum("ColorSpace.Linear", ColorSpace::Linear);
+	ext->declare_enum("ColorSpace.SRGB)", ColorSpace::SRGB);
 
 	ext->declare_class_size("FrameBuffer", sizeof(FrameBuffer));
 	ext->declare_class_element("FrameBuffer.width", &FrameBuffer::width);
@@ -314,6 +331,7 @@ void _export_package_yrenderer_internal(kaba::IExporter* ext) {
 	ext->link_class_func("Texture.write_float", &texture_write_float);
 	ext->link_class_func("Texture.read", &texture_read);
 	ext->link_class_func("Texture.set_options", &Texture::set_options);
+	ext->link_class_func("Texture.color_space", &Texture::color_space);
 
 	ext->link_class_func("CubeMap.__init__", &cubemap_init);
 
@@ -493,6 +511,7 @@ void _export_package_yrenderer_internal(kaba::IExporter* ext) {
 		ext->link_class_func("RenderViewData.__init__", &kaba::generic_init_ext<RenderViewData, yrenderer::Context*>);
 		ext->link_class_func("RenderViewData.set_view", &RenderViewData::set_view);
 		ext->link_class_func("RenderViewData.get_shader", &RenderViewData::get_shader);
+		ext->link_class_func("RenderViewData.clear_shader", &RenderViewData::clear_shader);
 		ext->link_class_func("RenderViewData.start", &RenderViewData::start);
 	}
 
@@ -594,7 +613,7 @@ void _export_package_yrenderer_internal(kaba::IExporter* ext) {
 }
 
 void export_package_yrenderer(kaba::IExporter* ext) {
-	ext->package_info("yrenderer", "0.26");
+	ext->package_info("yrenderer", "0.27");
 	_export_package_yrenderer_internal(ext);
 }
 

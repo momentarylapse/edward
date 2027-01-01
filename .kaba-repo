@@ -1,5 +1,6 @@
 package plugins/edward
 package plugins/coding forward
 package plugins/hui@y forward
+package plugins/yrenderer forward
 package plugins/yengine forward
 
