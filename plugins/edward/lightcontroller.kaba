@@ -1,0 +1,93 @@
+#use .multiview.*
+use .helper.*
+use .edward.*
+use yrenderer
+
+
+class LightController
+	var multi_view: MultiView&
+	var hovering = -1
+	var dragging = -1
+	var dragging_front = false
+
+	func hover(win: MultiView.Window, m: vec2) -> i32
+		for i=>l in multi_view.lights
+			if l.type == yrenderer.LightType.CONE
+				#if (win.project(l.pos)._xy - m).length_fuzzy() < 20
+				if len(win.project(l.pos)._xy - m) < 20
+					return i
+			else if l.type == yrenderer.LightType.DIRECTIONAL
+				let dir = l.ang * vec3(0,0,1)
+				let r = multi_view.view_port.radius * 0.3
+				if len(win.project(-r * dir)._xy - m) < 20
+					return i
+		return -1
+
+	func mut on_left_button_down(win: MultiView.Window, m: vec2)
+		hovering = hover(win, m)
+		dragging = hovering
+		if dragging < 0
+			return
+
+		let l = multi_view.lights[dragging]
+		if l.type == yrenderer.LightType.CONE
+			dragging_front = win.project(l.pos).z < win.project([0,0,0]).z
+		else if l.type == yrenderer.LightType.DIRECTIONAL
+			dragging_front = win.project(l.ang * vec3(0,0,-1)).z < win.project([0,0,0]).z
+
+	func mut on_mouse_move(win: MultiView.Window, m: vec2)
+		if dragging < 0
+			hovering = hover(win, m)
+			return
+		var l = multi_view.lights[dragging]
+
+		var R = 9
+		if l.type == yrenderer.LightType.DIRECTIONAL
+			R = multi_view.view_port.radius * 0.3
+
+		let l1 = win.unproject(m, 0)
+		let l2 = win.unproject(m, 1)
+		let cam_dir = (l2 - l1).normalized()
+		var pp = VecLineNearestPoint([0,0,0], l1, l2)
+		if len(pp) > R
+			pp = pp.normalized() * R
+		let r0 = min(len(pp), R)
+		let dz = sqrt(R*R - r0*r0)
+		var sig = 1.0
+		if dragging_front
+			sig = -1.0
+		let pos = pp + cam_dir * dz * sig
+
+		if l.type == yrenderer.LightType.CONE
+			l.pos = pos
+			l.ang = Quaternion((-pos).normalized().dir2ang())
+		else if l.type == yrenderer.LightType.DIRECTIONAL
+			l.ang = Quaternion((-pos).normalized().dir2ang())
+
+	func mut on_left_button_up(win: MultiView.Window, m: vec2)
+		dragging = -1
+
+	func mut draw(out params: yrenderer.RenderParams, out win: MultiView.Window)
+		var lh = multi_view.session.line_helper
+
+		lh.set_color(DrawingHelper.COLOR_X)
+		lh.set_line_width(DrawingHelper.LINE_THIN)
+
+		for i=>l in multi_view.lights
+			let dir = l.ang * vec3(0,0,1)
+
+			if l.type == yrenderer.LightType.CONE
+				let r = len(l.pos)
+				if i == hovering
+					lh.draw_circle([0,0,0], win.direction(), r)
+
+				lh.draw_lines([l.pos, l.pos*0.95], true)
+				lh.draw_circle(l.pos, dir, r*0.05)
+			else if l.type == yrenderer.LightType.DIRECTIONAL
+				let r = multi_view.view_port.radius * 0.3
+				if i == hovering
+					lh.draw_circle([0,0,0], win.direction(), r)
+
+				lh.draw_lines([-r * dir, -r * dir * 0.95], true)
+				lh.draw_circle(-r * dir, dir, r*0.05)
+

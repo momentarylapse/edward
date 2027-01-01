@@ -1,0 +1,215 @@
+use .materialparameterpanel.*
+use edward.*
+use edward.helper.*
+use hui
+use image
+use os
+use obs
+use yrenderer
+
+
+
+class MaterialPassPanel extends hui.Panel
+	var parent: MaterialPanel&
+	var data: DataMaterial&
+	var index: i32
+
+	let transparency_modes = [yrenderer.TransparencyMode.NONE,
+		yrenderer.TransparencyMode.FUNCTIONS,
+		yrenderer.TransparencyMode.COLOR_KEY_HARD,
+		yrenderer.TransparencyMode.COLOR_KEY_SMOOTH]
+#		yrenderer.TransparencyMode.FACTOR,
+#		yrenderer.TransparencyMode.MIX]
+	let alphas = [yrenderer.Alpha.ZERO,
+		yrenderer.Alpha.ONE,
+		yrenderer.Alpha.SOURCE_COLOR,
+		yrenderer.Alpha.SOURCE_INV_COLOR,
+		yrenderer.Alpha.SOURCE_ALPHA,
+		yrenderer.Alpha.SOURCE_INV_ALPHA,
+		yrenderer.Alpha.DEST_COLOR,
+		yrenderer.Alpha.DEST_INV_COLOR,
+		yrenderer.Alpha.DEST_ALPHA,
+		yrenderer.Alpha.DEST_INV_ALPHA]
+
+	func __init__(_parent: MaterialPanel&, _data: DataMaterial&, _index: i32)
+		from_resource("material-pass-panel")
+		parent := _parent
+		data := _data
+		index = _index
+
+		event("mode", apply_data)
+		event("source", apply_data)
+		event("destination", apply_data)
+		event("cull:front", apply_data)
+		event("cull:back", apply_data)
+		event("cull:none", apply_data)
+		event("z-write", apply_data)
+		event("z-test", apply_data)
+		event("shader", func()
+			data.session.storage.file_dialog(DataType.SHADER, false, true).then(func(p: ComplexPath)
+				var a = data.material
+				a.get_pass(index).shader_path = p.relative
+				data.edit(a)
+			end)
+		end)
+		event("clear-shader", func()
+			var a = data.material
+			a.get_pass(index).shader_path = ""
+			data.edit(a)
+		end)
+		event("edit-shader", func()
+			var a = data.material
+			if bool(a.get_pass(index).shader_path)
+				data.session.universal_edit(a.get_pass(index).shader_path, true)
+		end)
+		event("delete", func()
+			var a = data.material
+			for k in index:a.num_passes-1
+				*a.get_pass(k) = *a.get_pass(k+1)
+			a.set_num_passes(a.num_passes - 1)
+			if a.num_passes >= 1
+				data.edit(a)
+		end)
+
+	func mut set_pass_no(_index: i32)
+		index = _index
+		update()
+
+	func mut update()
+		var p = data.material.get_pass(index)
+
+		var h1 = "???"
+		var h2: string
+
+		if p.mode == yrenderer.TransparencyMode.NONE
+			h1 = "Solid"
+		if p.mode == yrenderer.TransparencyMode.FUNCTIONS
+			h1 =  "Transparent"
+		if p.cull_mode == yrenderer.CullMode.BACK
+			h2 =  "Front"
+		else if p.cull_mode == yrenderer.CullMode.FRONT
+			h2 =  "Back"
+		else if p.cull_mode == yrenderer.CullMode.NONE
+			h2 =  "Front & back"
+
+		set_string("header", "<b>{{h1}}</b>\n  <span size='small'>{{h2}}</span>")
+
+		set_string("shader", file_secure(p.shader_path))
+		set_int("mode", find(transparency_modes, p.mode))
+		set_int("source", find(alphas, p.source))
+		set_int("destination", find(alphas, p.destination))
+		enable("source", p.mode == yrenderer.TransparencyMode.FUNCTIONS)
+		enable("destination", p.mode == yrenderer.TransparencyMode.FUNCTIONS)
+		check("cull:front", p.cull_mode == yrenderer.CullMode.FRONT)
+		check("cull:back", p.cull_mode == yrenderer.CullMode.BACK)
+		check("cull:none", p.cull_mode == yrenderer.CullMode.NONE)
+		check("z-write", p.z_write)
+		check("z-test", p.z_test)
+		enable("delete", data.material.num_passes >= 2)
+		enable("edit-shader", not p.shader_path.is_empty())
+
+	func mut set_selected(selected: bool)
+		expand("expander", selected)
+
+	func mut apply_data()
+		parent.apply_queue_depth ++
+
+		var a = data.material
+		var p = a.get_pass(index)
+
+		p.mode = transparency_modes[get_int("mode")]
+		p.source = alphas[get_int("source")]
+		p.destination = alphas[get_int("destination")]
+		if is_checked("cull:back")
+			p.cull_mode = yrenderer.CullMode.BACK
+		else if is_checked("cull:front")
+			p.cull_mode = yrenderer.CullMode.FRONT
+		else if is_checked("cull:none")
+			p.cull_mode = yrenderer.CullMode.NONE
+		p.z_write = is_checked("z-write")
+		p.z_test = is_checked("z-test")
+
+		enable("source", p.mode == yrenderer.TransparencyMode.FUNCTIONS)
+		enable("destination", p.mode == yrenderer.TransparencyMode.FUNCTIONS)
+
+		data.edit(a)
+		parent.apply_queue_depth --
+
+
+class MaterialPanel extends hui.Panel as obs.Node
+	var data: DataMaterial&
+	var material_parameter_panel: shared![MaterialParameterPanel]
+	var apply_queue_depth = 0
+
+	func __init__(_data: DataMaterial&)
+		from_resource("material-panel")
+		data := _data
+
+		material_parameter_panel = new MaterialParameterPanel(data.session, data, &data.material)
+		embed("parameter-grid", 0, 0, material_parameter_panel)
+
+
+		for mut pass_list in get_control("passes") as hui.ListView*
+			pass_list.column_factory(0).set_create(func(id: string) -> xfer[hui.Control]
+				return new MaterialPassPanel(&self, data, 0)
+			end)
+			pass_list.column_factory(0).set_set(func(c: hui.Control&, t: string)
+				let i = i32(t)
+				var pp = c as MaterialPassPanel&
+				pp.set_pass_no(i)
+			end)
+			pass_list.column_factory(0).set_select(func(c: hui.Control&, selected: bool)
+				var pp = c as MaterialPassPanel&
+				pp.set_selected(selected)
+			end)
+		event("cast-shadows", on_edit)
+		event("add-pass", func()
+			var a = data.material
+			a.set_num_passes(a.num_passes + 1)
+			data.edit(a)
+		end)
+		event("rcstatic", on_edit)
+		event("rcsliding", on_edit)
+		event("rcroll", on_edit)
+		event("rcjump", on_edit)
+
+		data.out_changed >> create_sink(func()
+			if apply_queue_depth == 0
+				load_data()
+		end)
+
+		data.out_finished_loading >> create_sink(func()
+			load_data()
+			material_parameter_panel.update_ui()
+		end)
+
+		material_parameter_panel.set_material(&data.material)
+		load_data()
+
+	func override __delete__()
+		data.unsubscribe(&self)
+
+	func mut load_data()
+		check("cast-shadows", data.material.cast_shadow)
+
+		reset("passes")
+		for i in 0:data.material.num_passes
+			add_string("passes", str(i))
+
+		set_int("passes", 0)
+
+		set_float("rcstatic", data.material.friction._static)
+		set_float("rcsliding", data.material.friction.sliding)
+		set_float("rcroll", data.material.friction.rolling)
+		set_float("rcjump", data.material.friction.jump)
+
+	func mut on_edit()
+		apply_queue_depth ++
+		var a = data.material
+		a.cast_shadow = is_checked("cast-shadows")
+		a.friction._static = get_float("rcstatic")
+		a.friction.sliding = get_float("rcsliding")
+		a.friction.rolling = get_float("rcroll")
+		a.friction.jump = get_float("rcjump")
+		data.edit(a)
+		apply_queue_depth --

@@ -206,11 +206,15 @@ DocumentSession* Session::universal_new(int preferred_type) {
 		doc->set_mode(m);
 		m->optimize_view();
 	} else if (preferred_type == FD_MATERIAL) {
+#if 1
+		doc->set_root_mode("material/ModeMaterial", {});
+#else
 		auto m = new ModeMaterial(doc);
 		doc->root_mode = m;
-		//m->_new();
+		////m->_new();
 		doc->set_mode(m);
 		m->optimize_view();
+#endif
 	} /*else if (preferred_type == FD_FONT) {
 		doc->mode_font->_new();
 		doc->set_mode(doc->mode_font);
@@ -235,8 +239,8 @@ Path add_extension_if_needed(Session *session, int type, const Path &filename) {
 
 Path make_absolute_path(Session *session, int type, const Path &filename, bool relative_path) {
 	if (relative_path)
-		return session->storage->get_root_dir(type) | filename;
-	return filename;
+		return (session->storage->get_root_dir(type) | filename).canonical();
+	return filename.absolute().canonical();
 }
 
 // TODO offset -> generic Any parameter
@@ -268,11 +272,13 @@ DocumentSession* Session::universal_edit(const Path &_filename, bool relative_pa
 			m->mode_mesh->mode_mesh_geometry->optimize_view();
 			break;}
 		case FD_MATERIAL: {
-			auto m = new ModeMaterial(doc);
+			doc->set_root_mode("material/ModeMaterial", {});
+			doc->session->storage->load(filename, doc->cur_mode->generic_data, true);
+			/*auto m = new ModeMaterial(doc);
 			doc->root_mode = m;
 			doc->session->storage->load(filename, m->data, true);
 			doc->set_mode_now(m);
-			m->optimize_view();
+			m->optimize_view();*/
 			break;}
 		case FD_FONT:
 			break;

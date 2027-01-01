@@ -1,0 +1,281 @@
+use edward.*
+use hui
+use image
+use os
+use obs
+use yrenderer
+
+
+func file_secure(p: os.Path) -> string
+	if p as bool
+		return str(p)
+	return "<no file>"
+
+
+func create_blank_texture() -> xfer[yrenderer.Texture]
+	let N = 512
+	var t = new yrenderer.Texture(N, N, "rgba:i8")
+	t.write(image.Image(N, N, Color.WHITE))
+	return give(t)
+
+
+class MaterialParameterPanel extends hui.Panel as obs.Node
+	var session: Session&
+	var data: DataMaterial&
+	var material: yrenderer.Material&
+	var popup_textures: shared[hui.Menu]
+	var apply_queue_depth = 0
+	var f_add_texture: shared![yrenderer.Texture]->void
+	var f_delete_texture: i32->void
+
+	func __init__(s: Session&, _data: DataMaterial&, _material: yrenderer.Material&)
+		from_resource("material-parameter-panel")
+		data := _data
+		session := s
+		material := _material
+		popup_textures = hui.create_resource_menu("model-texture-list-popup")
+
+		for mut tex_list in get_control("textures") as hui.ListView*
+			tex_list.column_factory(0).set_create(func(id: string) -> xfer[hui.Control]
+				return hui.create_control("Image", "!width=48,height=48", id)
+			end)
+			tex_list.column_factory(1).set_create(func(id: string) -> xfer[hui.Control]
+				return hui.create_control("Label", "!markup", id)
+			end)
+
+		event("texture-level-add", on_texture_level_add)
+		event("textures", on_textures)
+		event_x("textures", "hui:select", on_textures_select)
+		event_x("textures", "hui:right-button-down", on_textures_right_click)
+		event("texture-level-delete", on_texture_level_delete)
+		event("texture-level-clear", on_texture_level_clear)
+		event("texture-level-load", on_texture_level_load)
+		event("texture-level-save", on_texture_level_save)
+		event("texture-level-scale", on_texture_level_scale)
+		event("texture-level-linear", on_texture_level_linear)
+		event("texture-level-srgb", on_texture_level_srgb)
+
+		event("parent", func()
+			MaterialSelectionDialog.ask(session, "Select parent material", [], false, true).then(func(parent: yrenderer.Material*)
+				var m = *material
+				m.derive_from(parent)
+				data.edit(m)
+			end)
+		end)
+
+		event("reset-albedo", func()
+			for p in material.parent
+				apply_queue_depth ++
+				var m = *material
+				m.albedo = p.albedo
+				data.edit(m)
+				update_ui()
+				apply_queue_depth --
+		end)
+		event("reset-roughness", func()
+			for p in material.parent
+				apply_queue_depth ++
+				var m = *material
+				m.roughness = p.roughness
+				data.edit(m)
+				update_ui()
+				apply_queue_depth --
+		end)
+		event("reset-metal", func()
+			for p in material.parent
+				apply_queue_depth ++
+				var m = *material
+				m.metal = p.metal
+				data.edit(m)
+				update_ui()
+				apply_queue_depth --
+		end)
+		event("reset-emission", func()
+			for p in material.parent
+				apply_queue_depth ++
+				var m = *material
+				m.emission = p.emission
+				data.edit(m)
+				update_ui()
+				apply_queue_depth --
+		end)
+		event("albedo", apply_data_color)
+		event("roughness", apply_data_color)
+		event("slider-roughness", apply_data_color)
+		event("metal", apply_data_color)
+		event("slider-metal", apply_data_color)
+		event("emission", apply_data_color)
+
+		f_add_texture = func(t: shared![yrenderer.Texture])
+			var temp = *material
+			temp.textures.add(t)
+			data.edit(temp)
+		end
+		f_delete_texture = func(index: i32)
+			var temp = *material
+			temp.textures.remove(index)
+			data.edit(temp)
+		end
+
+		session.resource_manager.out_material_edited >> create_data_sink[ResourceManager.Notification](func(n: ResourceManager.Notification)
+			if n.material == material
+				if apply_queue_depth == 0
+					update_ui()
+				else
+					set_string("header", material_name())
+					update_reset_buttons()
+		end)
+	func mut set_material(m: yrenderer.Material&)
+		material := m
+		update_ui()
+	func material_name() -> string
+		return session.resource_manager.describe(material, true)
+	func mut update_ui()
+		var m = material
+
+		for p in m.parent
+			set_string("parent", str(session.resource_manager.filename(m.parent)))
+		else
+			set_string("parent", "none")
+		set_string("parent-preview", session.material_preview_manager.get(m.parent))
+
+		set_color("albedo", m.albedo)
+		set_float("roughness", m.roughness)
+		set_float("slider-roughness", m.roughness)
+		set_float("metal", m.metal)
+		set_float("slider-metal", m.metal)
+		set_color("emission", m.emission)
+
+		fill_texture_list()
+		update_reset_buttons()
+	func mut update_reset_buttons()
+		var m = material
+		for p in m.parent
+			enable("reset-albedo", m.albedo != p.albedo)
+			enable("reset-roughness", m.roughness != p.roughness)
+			enable("reset-metal", m.metal != p.metal)
+			enable("reset-emission", m.emission != p.emission)
+		else
+			enable("reset-albedo", false)
+			enable("reset-roughness", false)
+			enable("reset-metal", false)
+			enable("reset-emission", false)
+	func mut apply_data_color()
+		apply_queue_depth ++
+
+		var temp = *material
+
+		temp.albedo = get_color("albedo")
+		temp.roughness = get_float("slider-roughness")
+		temp.metal = get_float("slider-metal")
+		temp.emission = get_color("emission")
+
+		set_float("metal", temp.metal)
+		set_float("roughness", temp.roughness)
+
+		data.edit(temp)
+		apply_queue_depth --
+	func mut fill_texture_list()
+		var mat = material
+		reset("textures")
+		for i=>t in mat.textures
+			let id = texture_to_image(t)
+#			let space = (t.color_space() == ColorSpace.LINEAR) ? "linear" : "srgb"
+			var space = "srgb"
+			if t.color_space() == yrenderer.ColorSpace.LINEAR
+				space = "linear"
+			var ext = "\n<span size='small' alpha='50%%>   {{t.width}} x {{t.height}}, {{space}}</span>"
+		#	if (mat->texture_levels[i]->edited)
+		#		ext += " *"
+			add_string("textures", "{{id}}\\" + (file_secure(session.resource_manager.filename(t)).replace("@linear", "") + ext))
+	#	set_int("textures", mode_mesh()->current_texture_level)
+	func mut on_texture_level_add()
+		if len(material.textures) >= MATERIAL_MAX_TEXTURES
+			session.error("Only {{MATERIAL_MAX_TEXTURES}} texture levels allowed!")
+			return
+
+		f_add_texture(create_blank_texture())
+	func mut on_textures()
+		on_textures_select()
+		on_texture_level_load()
+	func mut on_texture_level_load()
+		let sel = get_int("textures")
+		if sel >= 0
+			var xx: ComplexPath
+			session.storage.file_dialog(DataType.TEXTURE, false, true).then(func(p: ComplexPath)
+				var temp = *material
+				var rm = session.resource_manager
+				temp.textures[sel] = rm.load_texture_or_white(p.relative)
+				data.edit(temp)
+			end)
+	func mut on_texture_level_save()
+		let sel = get_int("textures")
+		if sel >= 0
+			session.storage.file_dialog(DataType.TEXTURE, true, true).then(func(p: ComplexPath)
+				var t = material.textures[sel]
+				var im = image.Image(t.width, t.height, Color.BLACK)
+	#ifdef USING_OPENGL
+				t.read(im)
+	#else
+	#			t->read(&im.data.data);
+	#endif
+				im.save(p.complete)
+
+				var temp = *material
+				temp.textures[sel] = session.resource_manager.load_texture_or_white(p.relative)
+				data.edit(temp)
+			end)
+	func mut on_texture_level_scale()
+		session.error("texture scale")
+	#	int sel = get_int("textures");
+	#	if (sel >= 0) {
+	#		auto& tl = data->material[mode_mesh()->current_material]->texture_levels[sel];
+	#		int w = tl.image->width;
+	#		int h = tl.image->height;
+	#		TextureScaleDialog::ask(win, w, h, [this, sel] (int _w, int _h) {
+	#			data->execute(new ActionModelMaterialScaleTexture(mode_mesh()->current_material, sel, _w, _h));
+	#		});
+	#	}
+	func mut on_textures_select()
+		let sel = get_int("textures")
+	#	mode_mesh()->set_current_texture_level(sel)
+	func mut on_texture_level_delete()
+		let sel = get_int("textures")
+		if sel >= 0
+			if len(material.textures) <= 1
+				session.error("At least one texture level has to exist!")
+				return
+			f_delete_texture(sel)
+	func mut on_texture_level_clear()
+		let sel = get_int("textures")
+		if sel >= 0
+			var temp = *material
+			temp.textures[sel] = create_blank_texture()
+			data.edit(temp)
+	func mut on_texture_level_linear()
+		let sel = get_int("textures")
+		if sel >= 0
+			var temp = *material
+			var rm = session.resource_manager
+			temp.textures[sel] = rm.load_texture_or_white(rm.filename(temp.textures[sel]).with("@linear"))
+			data.edit(temp)
+	func mut on_texture_level_srgb()
+		let sel = get_int("textures")
+		if sel >= 0
+			var temp = *material
+			var rm = session.resource_manager
+			temp.textures[sel] = rm.load_texture_or_white(str(rm.filename(temp.textures[sel])).replace("@linear", ""))
+			data.edit(temp)
+	func mut on_textures_right_click()
+		let n = get_int("textures")
+	#	if n >= 0
+	#		mode_mesh()->set_current_texture_level(n);
+		for mut p in popup_textures
+			p.enable("texture-level-delete", n>=0)
+			p.enable("texture-level-clear", n>=0)
+			p.enable("texture-level-load", n>=0)
+			p.enable("texture-level-save", n>=0)
+			p.enable("texture-level-scale", n>=0)
+			p.enable("texture-level-linear", n>=0)
+			p.enable("texture-level-srgb", n>=0)
+			p.popup(&self)
